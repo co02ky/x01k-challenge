@@ -339,7 +339,7 @@ const DB={db:null,
 const TARGETS=[10100,50100,101000,201000,301000,401000,501000];
 const isEx=t=>t%1000!==0;
 const BAD=[163,166,169,172,173,175,176,178,179];
-const DEF={vs:{mode:'501',form:'single',in:'straight',out:'double',variant:'standard',legs:5,sets:0},inputMode:'darts',theme:'system',font:'m',tiles:['avg','darts','avg100','score','s90','s130','s180'],wake:'idle'};
+const DEF={vs:{mode:'501',form:'single',in:'straight',out:'double',variant:'standard',legs:5,sets:0,fixed:false},inputMode:'darts',theme:'system',font:'m',tiles:['avg','darts','avg100','score','s90','s130','s180'],wake:'idle'};
 const defs=()=>JSON.parse(JSON.stringify(DEF));
 const normSet=s=>{s=s||{};const o={...defs(),...s};o.vs={...defs().vs,...(s.vs||{})};if(!s.tiles&&Array.isArray(s.tiles12))o.tiles=[...s.tiles12];delete o.tiles12;delete o.tiles34;if(o.wake===true)o.wake='idle';if(o.wake===false)o.wake='off';return o};
 let S={v:1,players:[],games:[],matches:[],settings:defs()};
@@ -382,6 +382,7 @@ const dstr=t=>new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-dig
 const pname=id=>(S.players.find(p=>p.id===id)||{name:'?'}).name;
 const byName=(a,b)=>a.name.localeCompare(b.name,'de');
 const game=()=>S.games.find(g=>g.id===ui.gameId);
+const gIn=g=>(g&&g.input)||S.settings.inputMode;
 const gTot=g=>g.visits.reduce((s,v)=>s+v.s,0);
 const lastT=g=>g.visits.length?g.visits[g.visits.length-1].t:g.created;
 const isIn=(g,p)=>{const a=gameAgg(g).per[p];return !!(a&&a.inn)};
@@ -463,7 +464,9 @@ const newLeg=m=>({starter:(m.first+m.legs.length)%nSides(m),visits:[],win:null})
 const mTitle=m=>m.mode==='cricket'?'Cricket':m.mode;
 const mForm=m=>m.teams?`Teams ${m.teams.map(t=>t.length).join(' gegen ')}`:nSides(m)>2?`${nSides(m)} Spieler`:'1 gegen 1';
 const mRules=m=>(m.mode==='cricket'?VAR_L[m.variant]:IN_L[m.in]+', '+OUT_L[m.out]);
-const mFmt=m=>(m.sets?`Best of ${m.sets} Sätze, je Best of ${m.legsBo} Legs`:m.legsBo===1?'1 Leg':`Best of ${m.legsBo} Legs`);
+const mFmt=m=>m.fixed?(m.sets?`${m.sets} Sätze à ${m.legsBo} Legs, feste Länge`:`${m.legsBo} Legs, feste Länge`):(m.sets?`Best of ${m.sets} Sätze, je Best of ${m.legsBo} Legs`:m.legsBo===1?'1 Leg':`Best of ${m.legsBo} Legs`);
+const vIn=m=>m.mode!=='cricket'&&m.input==='total'?'total':'darts';
+const uniqMax=a=>{const mx=Math.max(...a),i=a.indexOf(mx);return a.lastIndexOf(mx)===i?i:-1};
 const mLast=m=>{for(let i=m.legs.length-1;i>=0;i--){const v=m.legs[i].visits;if(v.length)return v[v.length-1].t}return m.created};
 const clone=o=>JSON.parse(JSON.stringify(o));
 
@@ -497,15 +500,31 @@ function legP(m){const x=m.mode!=='cricket';
   const Q=m.players.map(()=>x?{darts:0,score:0,vis:0,f9s:0,f9d:0,dad:0,hi:0,s100:0,s140:0,s180:0,co:0,pre:0,last:null}:{darts:0,marks:0,vis:0,last:null});
   return {P,Q}}
 const step=(m,P,Q,pi,d)=>m.mode==='cricket'?crStep(m,P,Q,pi,d):x01Step(m,P[sideOf(m,pi)],Q[pi],d);
+/* X01-Aufnahme, die als Summe erfasst wurde: v={sum,n,pre,ci,dad} */
+function x01Sum(m,sd,p,v){const before=sd.rest;let s=v.sum,used=v.n,pre=0,bust=false,co=false;
+  if(!sd.inn){if(v.ci&&s>0){sd.inn=true;pre=v.pre||0}else{pre=used;s=0}}
+  const nr=before-s;if(nr<0||(nr===1&&m.out!=='single'))bust=true;else if(nr===0&&s>0)co=true;if(bust)s=0;
+  const vi=p.vis;p.vis++;p.darts+=used;p.score+=s;p.pre+=pre;p.dad+=v.dad||0;if(vi<3){p.f9s+=s;p.f9d+=used}
+  if(s>p.hi)p.hi=s;if(s===180)p.s180++;else if(s>=140)p.s140++;else if(s>=100)p.s100++;
+  p.last=bust?'Bust':s;if(co)p.co=before;sd.rest=bust?before:nr;sd.last=p.last;sd.darts+=used;
+  return {s,used,bust,co,cnt:[],end:bust||co,win:co,rest:sd.rest}}
+/* Wie viele Darts braucht ein Finish mindestens (4 = mit 3 Darts nicht möglich) */
+const FD={};
+function minDarts(m,r){const key=m.out+'|'+r;if(key in FD)return FD[key];const all=[];for(let f=1;f<=20;f++)all.push(f,2*f,3*f);all.push(25,50);
+  const fin=m.out==='single'?all:m.out==='double'?[...Array(20).keys()].map(i=>2*(i+1)).concat(50):[...Array(20).keys()].flatMap(i=>[2*(i+1),3*(i+1)]).concat(50);
+  let k=4;if(fin.includes(r))k=1;else if(all.some(a=>fin.includes(r-a)))k=2;else if(all.some(a=>all.some(b=>fin.includes(r-a-b))))k=3;return FD[key]=k}
 /* Leg aus den gespeicherten Darts nachspielen */
 function legRun(m,L){const {P,Q}=legP(m),out=[];let win=null;
-  for(const v of L.visits){if(win!=null)break;const r=step(m,P,Q,v.p,v.d);r.p=v.p;r.si=sideOf(m,v.p);out.push(r);if(r.win)win=r.si}
+  for(const v of L.visits){if(win!=null)break;const r=v.sum!=null?x01Sum(m,P[sideOf(m,v.p)],Q[v.p],v):step(m,P,Q,v.p,v.d);r.p=v.p;r.si=sideOf(m,v.p);out.push(r);if(r.win)win=r.si}
   return {P,Q,out,win}}
-function mState(m){const n=nSides(m),sets=Array(n).fill(0),legs=Array(n).fill(0),tot=Array(n).fill(0);let setNo=1,legNo=1;
-  for(const L of m.legs){if(L.win==null)break;tot[L.win]++;legs[L.win]++;legNo++;
-    if(m.sets&&legs[L.win]>=need(m.legsBo)){sets[L.win]++;legs.fill(0);setNo++;legNo=1}}
+function mState(m){const n=nSides(m),sets=Array(n).fill(0),legs=Array(n).fill(0),tot=Array(n).fill(0);let setNo=1,legNo=1,inSet=0,played=0;
+  for(const L of m.legs){if(L.win==null)break;tot[L.win]++;legs[L.win]++;legNo++;inSet++;played++;
+    if(!m.sets)continue;
+    if(m.fixed?inSet>=m.legsBo:legs[L.win]>=need(m.legsBo)){const w=m.fixed?uniqMax(legs):L.win;if(w>=0)sets[w]++;legs.fill(0);setNo++;legNo=1;inSet=0}}
+  if(m.fixed){const done=played>=(m.sets?m.sets*m.legsBo:m.legsBo);let w=done?uniqMax(m.sets?sets:tot):-1;if(done&&w<0&&m.sets)w=uniqMax(tot);
+    return {sets,legs,tot,setNo,legNo,done,winner:w>=0?w:null,draw:done&&w<0}}
   const arr=m.sets?sets:tot,w=arr.findIndex(v=>v>=need(m.sets||m.legsBo));
-  return {sets,legs,tot,setNo,legNo,done:w>=0,winner:w>=0?w:null}}
+  return {sets,legs,tot,setNo,legNo,done:w>=0,winner:w>=0?w:null,draw:false}}
 const mScore=(m,ms)=>(m.sets?ms.sets:ms.tot).join(' : ');
 function mDur(m){let d=0,lt=null;for(const L of m.legs)for(const v of L.visits){if(lt!=null)d+=Math.min(v.t-lt,300000);lt=v.t}return d}
 /* Vorschau der laufenden Eingabe */
@@ -526,8 +545,8 @@ function vCommit(){const m=vm();if(!vCan(m))return;let d=ui.ed.darts.map(x=>[...
   vApply(m,d,Date.now());clearEd();save();render()}
 function vUndo(){const m=vm();let L=curLeg(m);
   if(!L.visits.length){if(m.legs.length<=1){toast('Noch keine Aufnahme eingetragen.');return}m.legs.pop();L=curLeg(m)}
-  const v=L.visits.pop();L.win=null;m.finished=null;m.winner=null;clearEd();ui.ed.darts=v.d.map(x=>[...x]);ui.modal=null;save();render()}
-function vCreate(c,players,first,teams){const m={id:uid(),mode:c.mode,start:c.mode==='cricket'?null:+c.mode,in:c.in,out:c.out,variant:c.variant,legsBo:+c.legs,sets:+c.sets,players:[...players],first,created:Date.now(),finished:null,winner:null,legs:[]};
+  const v=L.visits.pop();L.win=null;m.finished=null;m.winner=null;clearEd();if(v.sum!=null){if(vIn(m)==='total')ui.ed.total=String(v.sum);else toast('Diese Aufnahme wurde als Summe erfasst. Bitte die Darts neu eintragen.')}else if(vIn(m)==='darts')ui.ed.darts=v.d.map(x=>[...x]);else ui.ed.total=String(legRun(m,{starter:L.starter,visits:[...L.visits,v],win:null}).out.slice(-1)[0].s);ui.modal=null;save();render()}
+function vCreate(c,players,first,teams){const m={id:uid(),mode:c.mode,input:c.mode!=='cricket'&&c.input==='total'?'total':'darts',fixed:c.mode!=='cricket'&&!!c.fixed,start:c.mode==='cricket'?null:+c.mode,in:c.in,out:c.out,variant:c.variant,legsBo:+c.legs,sets:+c.sets,players:[...players],first,created:Date.now(),finished:null,winner:null,legs:[]};
   if(teams)m.teams=teams.map(t=>[...t]);m.legs.push(newLeg(m));return m}
 
 /* Statistik über Matches und Zeiträume (immer je Spieler, auch im Team) */
@@ -574,6 +593,7 @@ function vVersus(){
     <h2>Beendete Matches</h2><div class="list">${fin.map(row).join('')||'<div class="empty">Noch kein Match beendet.</div>'}</div>
   </div></div></div>`}
 
+const nSel=n=>n.form==='teams'?2:n.sel.length;
 function vnOk(n){return n.form==='teams'?n.tm.every(t=>t.length>=2&&t.length<=4):n.sel.length>=2&&n.sel.length<=8}
 function vVsNew(){
   const n=ui.vNew,x=n.mode!=='cricket',tm=n.form==='teams',pl=S.players.filter(p=>!p.archived).sort(byName);
@@ -581,7 +601,7 @@ function vVsNew(){
   const inT={straight:'Jeder Treffer zählt sofort.',double:`Punkte zählen erst ab dem ersten Doppel (Bull zählt als Doppel). Dieser Dart zählt mit.${tm?' Im Team reicht ein Doppel, dann ist das ganze Team im Spiel.':''}`}[n.in];
   const outT={double:'Der letzte Dart muss ein Doppel sein, das genau auf 0 bringt (Bull zählt als Doppel).',single:'Jeder Dart, der genau auf 0 bringt, beendet das Leg.',master:'Der letzte Dart muss ein Doppel oder Triple sein.'}[n.out]+(n.out==='single'?' Wer unter 0 kommt, hat Bust.':' Wer unter 0 kommt, auf 1 landet oder ohne passendes Feld auf 0 kommt, hat Bust.');
   const crT=n.variant==='noscore'?'Wer zuerst 15 bis 20 und Bull je dreimal getroffen hat, gewinnt das Leg. Punkte gibt es nicht.':'Felder 15 bis 20 und Bull je dreimal treffen, um sie zu schließen. Weitere Treffer bringen Punkte, solange mindestens ein Gegner das Feld noch offen hat. Gewonnen hat, wer alles geschlossen hat und mindestens so viele Punkte hat wie jeder Gegner.';
-  const fmtT=(n.sets?`Wer zuerst ${need(n.sets)} Sätze gewinnt, gewinnt das Match. Einen Satz gewinnt, wer zuerst ${need(n.legs)} Leg${need(n.legs)>1?'s':''} holt.`:n.legs===1?'Ein einzelnes Leg entscheidet das Match.':`Wer zuerst ${need(n.legs)} Legs gewinnt, gewinnt das Match.`)+(tm?' Der Anwurf wechselt mit jedem Leg zwischen den Teams.':' Der Anwurf wandert mit jedem Leg einen Spieler weiter.');
+  const fx=x&&n.fixed,fmtT=fx?(n.sets?`Es werden alle ${n.sets} Sätze mit je ${n.legs} Legs gespielt, auch wenn der Sieger schon feststeht. Einen Satz gewinnt, wer darin die meisten Legs holt, das Match, wer die meisten Sätze holt.`:`Es werden alle ${n.legs} Legs gespielt, auch wenn der Sieger schon feststeht. Gewonnen hat, wer die meisten Legs holt.`)+(tm||nSel(n)===2?'':' Bei Gleichstand endet das Match unentschieden.')+(tm?' Der Anwurf wechselt mit jedem Leg zwischen den Teams.':' Der Anwurf wandert mit jedem Leg einen Spieler weiter.'):(n.sets?`Wer zuerst ${need(n.sets)} Sätze gewinnt, gewinnt das Match. Einen Satz gewinnt, wer zuerst ${need(n.legs)} Leg${need(n.legs)>1?'s':''} holt.`:n.legs===1?'Ein einzelnes Leg entscheidet das Match.':`Wer zuerst ${need(n.legs)} Legs gewinnt, gewinnt das Match.`)+(tm?' Der Anwurf wechselt mit jedem Leg zwischen den Teams.':' Der Anwurf wandert mit jedem Leg einen Spieler weiter.');
   let who;
   if(tm){const ti=id=>n.tm[0].includes(id)?0:n.tm[1].includes(id)?1:-1;
     who=`<p class="muted small" style="margin-top:0">Antippen ordnet zu: einmal Team 1, zweimal Team 2, dreimal wieder heraus. Je Team 2 bis 4 Spieler. Die Reihenfolge im Team ist die Wurfreihenfolge.</p>
@@ -602,9 +622,11 @@ function vVsNew(){
       <h3 class="lab">Ausstieg</h3>${seg('vnOut',n.out,[['double','Double-Out'],['single','Single-Out'],['master','Master-Out']],'Ausstieg')}<p class="muted small hintp">${outT}</p>`
     :`${seg('vnVar',n.variant,[['standard','Mit Punkten'],['noscore','No-Score (nur schließen)']],'Variante')}<p class="muted small hintp">${crT}</p>`}
     <h2>Format</h2>
-    <h3 class="lab">Sätze</h3>${seg('vnSets',n.sets,[[0,'Ohne Sätze'],[3,'Best of 3'],[5,'Best of 5']],'Sätze')}
-    <h3 class="lab">Legs${n.sets?' pro Satz':''}</h3>${seg('vnLegs',n.legs,[[1,'1 Leg'],[3,'Best of 3'],[5,'Best of 5'],[7,'Best of 7'],[9,'Best of 9'],[11,'Best of 11']],'Legs')}
+    <h3 class="lab">Sätze</h3>${seg('vnSets',n.sets,[[0,'Ohne Sätze'],...[3,5].map(k=>[k,fx?k+' Sätze':'Best of '+k])],'Sätze')}
+    <h3 class="lab">Legs${n.sets?' pro Satz':''}</h3>${seg('vnLegs',n.legs,[1,3,5,7,9,11].map(k=>[k,k===1?'1 Leg':fx?k+' Legs':'Best of '+k]),'Legs')}
+    ${x?`<label class="opt"><input type="checkbox" data-a="vnFixed" ${n.fixed?'checked':''}>Feste Länge: alle Legs${n.sets?' und Sätze':''} werden gespielt</label>`:''}
     <p class="muted small hintp">${fmtT}</p>
+    <h2>Eingabe</h2>${x?inSeg('vnIn2',n.input||S.settings.inputMode):'<p class="muted small hintp">Cricket wird immer Dart für Dart eingegeben.</p>'}
     <h2>${tm?'Teams':'Spieler'}</h2>${who}
     <div class="addp"><input type="text" id="vnname" placeholder="Neuen Spieler anlegen" maxlength="24" aria-label="Name des neuen Spielers"><button class="btn" data-a="vnAdd">Anlegen</button></div>
     ${ok?`<h2>Wer beginnt das erste Leg?</h2>${first}`:''}
@@ -634,6 +656,34 @@ function padVs(m,pv){
   const nums=[20,19,18,17,16,15].map(i=>`<button class="k" data-a="num" data-v="${i}">${i}</button>`).join('');
   return `<section class="pad crp" aria-label="Eingabe Cricket">${head}${nums}<button class="k" data-a="bull">Bull</button><button class="k s2" data-a="miss">Miss</button>${lastk}<button class="k clr s2" data-a="clr">CLR</button><button class="k ok s3" data-a="ok">OK</button></section>`}
 
+function padVsTotal(m,pv){const fin=!!m.finished,sd=pv.st.P[pv.si],name=esc(pname(m.players[pv.pi])),lv=vLastLabel(m);
+  const who=fin?'Match beendet':`${name} am Wurf, Rest ${sd.rest}${sd.inn?'':', Double-In offen'}`;
+  const dig=[1,2,3,4,5,6,7,8,9,0].map(d=>`<button class="k" data-a="dig" data-v="${d}">${d}</button>`).join('');
+  const q=[26,41,45,60,85,81,100,121,140,180].map(d=>`<button class="k q" data-a="quick" data-v="${d}">${d}</button>`).join('');
+  return `<section class="pad" aria-label="Eingabe 3-Dart-Summe"><div class="disp wide"><span class="who">${who}</span><span class="tot">${ui.ed.total||'0'}</span></div>${dig}${q}
+    <button class="k clr" data-a="clr">CLR</button><button class="k" data-a="bs" aria-label="Letzte Ziffer löschen">⌫</button>
+    <button class="k lastk" data-a="last" ${lv==='–'?'disabled':''} aria-label="Letzte Aufnahme bearbeiten"><small>edit Last</small>${lv}</button>
+    <button class="k" data-a="quick" data-v="0">Miss</button><button class="k ok" data-a="ok">OK</button></section>`}
+/* Summe übernehmen: bei Bedarf nachfragen (Check-in-Dart, Checkout-Dart, Darts aufs Doppel) */
+function vCommitTotal(){const m=vm();if(!vCan(m))return;const s=parseInt(ui.ed.total||'0',10);
+  if(s>180||BAD.includes(s)){toast(`${s} Punkte sind mit drei Darts nicht möglich.`);return}
+  const L=curLeg(m),pi=cur(m,L);vSumNext(m,{p:pi,t:Date.now(),sum:s,n:3,pre:0,dad:0},'ci')}
+function vSumNext(m,v,stage){const L=curLeg(m),st=legRun(m,L),sd=st.P[sideOf(m,v.p)],r=sd.rest,ok=m.out==='single'?false:true;
+  if(stage==='ci'){if(!sd.inn&&v.sum>0){ui.modal={type:'vsin',stage:'ci',v};render();return}stage='co'}
+  const inn=sd.inn||v.ci,nr=inn?r-v.sum:r;
+  if(stage==='co'&&inn&&nr===0){const k=minDarts(m,r);if(k>3||(v.ci&&k>3-v.pre)){toast(`${r} lässt sich mit ${OUT_L[m.out]} nicht in einer Aufnahme auschecken. Bitte die Eingabe prüfen.`);return}
+    ui.modal={type:'vsin',stage:'co',v,min:k+(v.pre||0),rest:r};render();return}
+  if(stage==='co'&&inn&&ok&&one(m,r)){ui.modal={type:'vsin',stage:'dad',v,rest:r};render();return}
+  vSumSave(m,v)}
+function vSumSave(m,v){ui.modal=null;const L=curLeg(m);L.visits.push(v);const st=legRun(m,L);
+  if(st.win!=null){L.win=st.win;const ms=mState(m);if(ms.done){m.finished=v.t;m.winner=ms.winner;ui.modal={type:'vwin'}}else{m.legs.push(newLeg(m));ui.modal={type:'vleg',leg:m.legs.length-2}}}
+  else{const r=st.out[st.out.length-1];if(r&&r.bust)toast('Bust: Die Aufnahme zählt nicht.')}
+  clearEd();save();render()}
+function vSumModal(mo){const m=vm(),v=mo.v,n=esc(pname(m.players[v.p]));
+  if(mo.stage==='ci')return `<h2>Double-In mit ${v.sum} Punkten</h2><p>Mit welchem Dart hat ${n} das Double getroffen? Die Darts davor zählen nicht.</p><div class="cibtns">${[1,2,3].map(k=>`<button data-a="vsIn" data-v="${k}">${k}. Dart</button>`).join('')}</div><div class="acts"><button class="btn" data-a="closeM">Abbrechen</button></div>`;
+  if(mo.stage==='co')return `<h2>Checkout ${mo.rest}!</h2><p>Mit welchem Dart hat ${n} ausgecheckt?</p><div class="cibtns">${[1,2,3].map(k=>`<button data-a="vsIn" data-v="${k}" ${k<mo.min?'disabled':''}>${k}. Dart</button>`).join('')}</div><div class="acts"><button class="btn" data-a="closeM">Abbrechen</button></div>`;
+  if(mo.stage==='co2')return `<h2>Darts aufs Doppel</h2><p>Wie viele der ${v.n} Darts hat ${n} aufs Doppel geworfen, den Checkout-Dart mitgezählt?</p><div class="cibtns">${[1,2,3].filter(k=>k<=v.n).map(k=>`<button data-a="vsIn" data-v="${k}">${k}</button>`).join('')}</div><div class="acts"><button class="btn" data-a="closeM">Abbrechen</button></div>`;
+  return `<h2>Darts aufs Doppel</h2><p>${n} stand auf ${mo.rest}. Wie viele Darts gingen aufs Doppel? Das zählt für die Checkout-Quote.</p><div class="cibtns">${[0,1,2,3].map(k=>`<button data-a="vsIn" data-v="${k}">${k}</button>`).join('')}</div><div class="acts"><button class="btn" data-a="closeM">Abbrechen</button></div>`}
 function vVsGame(){
   const m=vm();if(!m){ui.screen='versus';return vVersus()}
   const x=m.mode!=='cricket',ms=mState(m),pv=vPrev(m),L=pv.L,fin=!!m.finished,pi=fin?null:pv.pi,psi=fin?null:pv.si,n=nSides(m),many=n>2;
@@ -669,7 +719,7 @@ function vVsGame(){
     ${m.variant==='noscore'?'':`<tr class="pts"><th>Pkt</th>${show.map(p=>`<td>${p.pts}</td>`).join('')}</tr>`}</tbody></table></section>`;
   const cols=many?`<div class="vcol pa">${sidesOf(m).filter(i=>i%2===0).map(si=>panel(si,'')).join('')}</div><div class="vcol pb">${sidesOf(m).filter(i=>i%2===1).map(si=>panel(si,'')).join('')}</div>`:panel(0,'pa')+panel(1,'pb');
   return `<div class="game"><div class="gbar"><button class="back" data-a="nav" data-v="home">← Hauptmenü</button><span class="lbl vlbl">${mTitle(m)}, ${mForm(m)}: ${mRules(m)}, ${mFmt(m)}</span><span class="sp"></span><button class="btn sm" data-a="vsum" data-v="${m.id}">Übersicht</button></div>
-    <div class="vboard ${x?'':'cr'} ${many?'multi':''}">${cols}${center}${padVs(m,pv)}</div></div>`}
+    <div class="vboard ${x?'':'cr'} ${many?'multi':''}">${cols}${center}${vIn(m)==='total'?padVsTotal(m,pv):padVs(m,pv)}</div></div>`}
 
 function vVsSum(){
   const m=S.matches.find(z=>z.id===ui.vSumId);if(!m){ui.screen='versus';return vVersus()}
@@ -687,7 +737,7 @@ function vVsSum(){
     return `<tr><td>${lab}</td><td>${esc(sideName(m,L.starter))}</td><td>${w!=null?esc(sideName(m,w)):'<span class="muted">läuft</span>'}</td><td>${sp?fi(sp.darts):'–'}</td><td>${sp?(x?fi(st.Q[lr.p].co)+(m.teams?' ('+esc(pname(m.players[lr.p]))+')':''):fi(sp.pts)):'–'}</td></tr>`}).join('');
   const sc=m.sets?ms.sets:ms.tot;
   return `<div class="scr">${topbar(mTitle(m)+', '+mForm(m),'versus')}<div class="body"><div class="wrap">
-    <div class="kv"><div><b>${m.finished?esc(sideName(m,m.winner)):'läuft'}</b><span>${m.finished?'Sieger':'Match noch nicht beendet'}</span></div><div><b>${fi(darts)}</b><span>Darts gesamt</span></div><div><b>${fhms(mDur(m))}</b><span>Spielzeit</span></div><div><b>${dstr(m.created)}</b><span>${mRules(m)}</span></div></div>
+    <div class="kv"><div><b>${m.finished?(m.winner==null?'Unentschieden':esc(sideName(m,m.winner))):'läuft'}</b><span>${m.finished?(m.winner==null?'kein alleiniger Sieger':'Sieger'):'Match noch nicht beendet'}</span></div><div><b>${fi(darts)}</b><span>Darts gesamt</span></div><div><b>${fhms(mDur(m))}</b><span>Spielzeit</span></div><div><b>${dstr(m.created)}</b><span>${mRules(m)}</span></div></div>
     <div class="tblwrap" style="margin-bottom:1rem"><table class="st"><thead><tr><th>${m.teams?'Team':'Spieler'}</th><th>${m.sets?'Sätze':'Legs'}</th></tr></thead><tbody>${sidesOf(m).map(si=>`<tr><td>${esc(sideFull(m,si))}${m.teams?` <span class="muted small">(Team ${si+1})</span>`:''}</td><td>${sc[si]}</td></tr>`).join('')}</tbody></table></div>
     ${m.finished?'':`<button class="btn pri" data-a="openVs" data-v="${m.id}">Match fortsetzen</button>`}
     <h2>Spieler</h2><div class="tblwrap"><table class="st"><thead>${ph}</thead><tbody>${m.players.map((_,i)=>prow(i)).join('')}</tbody></table></div>
@@ -706,7 +756,7 @@ function vModalHtml(m){const mm=vm();if(!mm)return '';
       <div class="acts"><button class="btn" data-a="last">Letzte Aufnahme korrigieren</button><button class="btn pri big" data-a="closeM">Nächstes Leg</button></div>`}
   if(m.type==='vwin'){const ms=mState(mm),w=mm.winner,x=mm.mode!=='cricket',a=mm.players.map(id=>vCalc(id,'all',[0,8.64e15],mm.id));
     const kz=i=>x?(a[i].xd?f1(a[i].xs/a[i].xd*3)+' AVG':'–'):(a[i].cd?f2(a[i].marks/a[i].cd*3)+' MPR':'–');
-    return `<h2>${esc(sideName(mm,w))} gewinnt das Match</h2>${mm.teams?`<p>${esc(sideFull(mm,w))}</p>`:''}${vSc(mm,ms)}<p class="muted">${mm.players.map((id,i)=>`${esc(pname(id))}: ${kz(i)}`).join(', ')}</p>
+    return `<h2>${w==null?'Unentschieden':esc(sideName(mm,w))+' gewinnt das Match'}</h2>${mm.teams&&w!=null?`<p>${esc(sideFull(mm,w))}</p>`:''}${vSc(mm,ms)}<p class="muted">${mm.players.map((id,i)=>`${esc(pname(id))}: ${kz(i)}`).join(', ')}</p>
       <div class="acts"><button class="btn" data-a="last">Letzte Aufnahme korrigieren</button><button class="btn" data-a="vsum" data-v="${mm.id}">Zur Übersicht</button><button class="btn pri" data-a="vRematch">Revanche</button></div>`}
   return ''}
 
@@ -776,11 +826,13 @@ function vGames(){
     <h2>Abgeschlossene Challenges</h2><div class="list">${fin.map(row).join('')||'<div class="empty">Noch keine Challenge geschafft.</div>'}</div>
   </div></div></div>`}
 
+const inSeg=(a,v)=>`<div class="seg" role="group" aria-label="Eingabe">${[['darts','Dart für Dart'],['total','3-Dart-Summe']].map(([k,l])=>`<button class="${v===k?'on':''}" data-a="${a}" data-v="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div><p class="muted small hintp">${v==='darts'?'Jeder Dart wird einzeln mit Feld und Double/Triple eingetippt. Damit gibt es alle Statistiken.':'Pro Aufnahme wird nur die Summe eingetippt. Das geht schneller, Einzeldart-Werte wie Miss, Doubles oder Triples fehlen dann in der Statistik.'}</p>`;
 function vNew(){
   const n=ui.newG,pl=S.players.filter(p=>!p.archived).sort(byName);
   return `<div class="scr">${topbar('Neue Challenge','games')}<div class="body"><div class="wrap">
     <h2 style="margin-top:0">Zielpunktzahl</h2>
     <div class="targets">${TARGETS.map(t=>`<button class="${n.target===t?'on':''} ${isEx(t)?'ex':''}" data-a="ngT" data-v="${t}">${fi(t)}</button>`).join('')}</div>
+    <h2>Eingabe</h2>${inSeg('ngIn',n.input||S.settings.inputMode)}
     <h2>Spieler (bis zu 8)</h2>
     <p class="muted small" style="margin-top:0">Die Reihenfolge der Auswahl ist die Wurfreihenfolge. Die ersten vier sind zum Start aktiv, die übrigen lassen sich im Spiel zuschalten.</p>
     <div class="psel">${pl.map(p=>{const i=n.sel.indexOf(p.id);return `<button class="${i>=0?'on':''}" data-a="ngP" data-v="${p.id}" aria-pressed="${i>=0}"><span class="no">${i>=0?i+1:''}</span>${esc(p.name)}</button>`}).join('')||'<p class="muted">Noch keine Spieler angelegt.</p>'}</div>
@@ -830,7 +882,7 @@ function vGame(){
     <div class="bar"><i style="width:${done*100}%"></i></div>
     <div class="trio"><div><b>${fi(left)}</b><span>übrig</span></div><div><b>${fp(done)}</b><span>geschafft</span></div><div><b>${f1(G.cavg)}</b><span>AVG gesamt</span></div></div></section>`;
   return `<div class="game"><div class="gbar"><button class="back" data-a="nav" data-v="home">← Hauptmenü</button><span class="lbl">aktive Spieler</span><div class="chips">${chips}</div><button class="btn sm" data-a="parts">Spieler bearbeiten</button><button class="btn sm" data-a="sum" data-v="${g.id}">Übersicht</button></div>
-    <div class="board ${n<=2?'few':''}">${tiles}${status}${S.settings.inputMode==='darts'?padDarts(g):padTotal(g)}</div></div>`}
+    <div class="board ${n<=2?'few':''}">${tiles}${status}${gIn(g)==='darts'?padDarts(g):padTotal(g)}</div></div>`}
 
 function vSum(){
   const g=S.games.find(x=>x.id===ui.sumId);if(!g){ui.screen='games';return vGames()}
@@ -905,6 +957,7 @@ function vSettings(){
   const checks=grp=>STAT_ORDER.map(k=>`<label class="opt"><input type="checkbox" ${s[grp].includes(k)?'checked':''} data-a="tile" data-v="${grp}:${k}">${STATS[k].l}</label>`).join('');
   return `<div class="scr">${topbar('Einstellungen')}<div class="body"><div class="wrap">
     <section class="set"><h2>Eingabe</h2>
+      <p class="muted small" style="margin-top:0">Voreinstellung für neue Spiele. Beim Konfigurieren einer Challenge oder eines X01-Matches lässt sich die Eingabe für dieses Spiel ändern.</p>
       ${radio('in','darts',s.inputMode,'Dart für Dart (Double, Triple, Feld)','setIn')}
       ${radio('in','total',s.inputMode,'3-Dart-Score (Summe der Aufnahme)','setIn')}
       <p class="muted small">Bei der Summen-Eingabe fehlen Einzeldart-Werte wie Miss, Triple-Quote oder Single-Dart-AVG. Für das Double-In fragt die App nach, mit welchem Dart eingecheckt wurde.</p></section>
@@ -940,6 +993,7 @@ function vModal(){const m=ui.modal;if(!m)return '';let h='';
     <div class="addp"><input type="text" id="pnew" placeholder="Neuen Spieler anlegen und hinzufügen" maxlength="24" aria-label="Name des neuen Spielers" ${full?'disabled':''}><button class="btn" data-a="pNew" ${full?'disabled':''}>Anlegen</button></div>
     ${full?'<p class="muted small">Alle 8 Plätze sind belegt. Zum Hinzufügen zuerst einen Spieler entfernen.</p>':''}`}
   else if(m.type==='vleg'||m.type==='vwin')h=vModalHtml(m);
+  else if(m.type==='vsin')h=vSumModal(m);
   else if(m.type==='export')h=`<h2>Daten exportieren</h2><p class="muted small">Speichert alle Spieler, Challenges, Matches und Einstellungen als Datei im Download-Ordner des Tablets. Alternativ den Text kopieren.</p><textarea id="expta" readonly>${esc(JSON.stringify(S))}</textarea><div class="acts"><button class="btn" data-a="closeM">Schließen</button><button class="btn" data-a="copy">Text kopieren</button><button class="btn pri" data-a="dl">Als Datei speichern</button></div>`;
   else if(m.type==='import')h=`<h2>Daten importieren</h2><p class="muted small">Eine Sicherungsdatei wählen oder den exportierten Text einfügen. Die vorhandenen Daten werden ersetzt.</p><p><input type="file" id="impfile" accept=".json,application/json"></p><textarea id="impta" placeholder="…oder Text hier einfügen"></textarea><div class="acts"><button class="btn" data-a="closeM">Abbrechen</button><button class="btn pri" data-a="doImp">Importieren</button></div>`;
   return `<div class="ov"><div class="mod ${m.type==='pstat'||m.type==='parts'?'wide':''}" role="dialog" aria-modal="true">${h}</div></div>`}
@@ -997,7 +1051,7 @@ function undoVisit(){const g=game(),v=g.visits[g.visits.length-1];if(!v){toast('
   if(!g.active.includes(v.p)){if(g.active.length>=4){toast(`${pname(v.p)} ist inaktiv. Zum Korrigieren zuerst aktivieren.`);return}
     g.active.push(v.p);g.active.sort((a,b)=>g.parts.indexOf(a)-g.parts.indexOf(b))}
   g.visits.pop();g.finished=null;g.cur=v.p;clearEd();
-  if(S.settings.inputMode==='darts'){if(v.m==='d')ui.ed.darts=v.d.map(x=>[...x]);else toast('Diese Aufnahme wurde als Summe erfasst. Bitte die Darts neu eintragen.')}
+  if(gIn(g)==='darts'){if(v.m==='d')ui.ed.darts=v.d.map(x=>[...x]);else toast('Diese Aufnahme wurde als Summe erfasst. Bitte die Darts neu eintragen.')}
   else ui.ed.total=String(v.s);
   save();render()}
 function addPlayer(name){name=(name||'').trim();if(!name){toast('Bitte einen Namen eingeben.');return null}
@@ -1031,11 +1085,12 @@ const A={
   nav(v){ui.modal=null;ui.screen=v;go()},
   openGame(id){ui.modal=null;ui.gameId=id;clearEd();ui.screen='game';go()},
   sum(id){ui.modal=null;ui.sumId=id;ui.screen='sum';go()},
-  newGame(){ui.newG={target:101000,sel:[]};ui.screen='new';go()},
+  newGame(){ui.newG={target:101000,sel:[],input:S.settings.inputMode};ui.screen='new';go()},
   ngT(v){ui.newG.target=+v;render()},
+  ngIn(v){ui.newG.input=v;render()},
   ngP(id){const s=ui.newG.sel,i=s.indexOf(id);if(i>=0)s.splice(i,1);else{if(s.length>=8){toast('Maximal 8 Spieler pro Challenge.');return}s.push(id)}render()},
   ngAdd(){const p=addPlayer(document.getElementById('ngname').value);if(p){if(ui.newG.sel.length<8)ui.newG.sel.push(p.id);render();document.getElementById('ngname').focus()}},
-  ngStart(){const s=ui.newG.sel;if(!s.length)return;const g={id:uid(),target:ui.newG.target,created:Date.now(),finished:null,parts:[...s],active:s.slice(0,4),cur:s[0],visits:[]};S.games.push(g);save();A.openGame(g.id)},
+  ngStart(){const s=ui.newG.sel;if(!s.length)return;const g={id:uid(),target:ui.newG.target,input:ui.newG.input||S.settings.inputMode,created:Date.now(),finished:null,parts:[...s],active:s.slice(0,4),cur:s[0],visits:[]};S.games.push(g);save();A.openGame(g.id)},
   delGame(id){confirmM('Challenge löschen?','Alle Aufnahmen dieser Challenge gehen verloren, auch in den Statistiken.','Löschen',()=>{S.games=S.games.filter(g=>g.id!==id);save()})},
   act(id){const g=game();
     if(g.active.includes(id)){g.active=g.active.filter(x=>x!==id);if(g.cur===id){clearEd();advance(g)}}
@@ -1048,7 +1103,7 @@ const A={
   miss(){dart(0,1)},
   clr(){clearEd();render()},
   slot(i){i=+i;ui.ed.sel=ui.ed.sel===i?null:i;ui.ed.mod=1;render()},
-  ok(){if(ui.screen==='vgame')return vCommit();S.settings.inputMode==='darts'?commitDarts():commitTotal()},
+  ok(){if(ui.screen==='vgame'){const m=vm();return m&&vIn(m)==='total'?vCommitTotal():vCommit()}gIn(game())==='darts'?commitDarts():commitTotal()},
   last(){if(ui.screen==='vgame')return vUndo();undoVisit()},
   dig(v){if(ui.ed.total.length>=3)return;ui.ed.total=(ui.ed.total==='0'?'':ui.ed.total)+v;render()},
   quick(v){ui.ed.total=String(v);render()},
@@ -1075,10 +1130,15 @@ const A={
   statVMode(v){ui.statVMode=v;render()},
   openVs(id){ui.modal=null;ui.vId=id;clearEd();ui.screen='vgame';go()},
   vsum(id){ui.modal=null;ui.vSumId=id;ui.screen='vsum';go()},
-  newVs(){ui.vNew={...S.settings.vs,sel:[],tm:[[],[]],first:0};if(ui.vNew.mode==='cricket')ui.vNew.form='single';ui.screen='vnew';go()},
+  newVs(){ui.vNew={...S.settings.vs,sel:[],tm:[[],[]],first:0,input:S.settings.inputMode};if(ui.vNew.mode==='cricket')ui.vNew.form='single';ui.screen='vnew';go()},
   vnMode(v){const n=ui.vNew;n.mode=v;if(v==='301'||v==='501')n.in='straight';if(v==='cricket'&&n.form==='teams'){n.form='single';n.first=0;toast('Cricket wird ohne Teams gespielt.')}render()},
   vnForm(v){const n=ui.vNew;if(n.mode==='cricket'&&v==='teams')return;n.form=v;n.first=0;render()},
   vnFirst(v){ui.vNew.first=+v;render()},
+  vnIn2(v){ui.vNew.input=v;render()},vnFixed(){ui.vNew.fixed=!ui.vNew.fixed;render()},
+  vsIn(k){k=+k;const mo=ui.modal,m=vm(),v=mo.v;
+    if(mo.stage==='ci'){v.pre=k-1;v.ci=true;vSumNext(m,v,'co');return}
+    if(mo.stage==='co'){v.n=k;if(m.out==='single'){vSumSave(m,v);return}if(k===1){v.dad=1;vSumSave(m,v);return}ui.modal={...mo,stage:'co2'};render();return}
+    v.dad=k;vSumSave(m,v)},
   vnIn(v){ui.vNew.in=v;render()},vnOut(v){ui.vNew.out=v;render()},vnVar(v){ui.vNew.variant=v;render()},
   vnSets(v){ui.vNew.sets=+v;render()},vnLegs(v){ui.vNew.legs=+v;render()},
   vnP(id){const n=ui.vNew;
@@ -1089,10 +1149,10 @@ const A={
   vnAdd(){const p=addPlayer(document.getElementById('vnname').value);if(p){const n=ui.vNew;
     if(n.form==='teams'){const t=n.tm[0].length<=n.tm[1].length?n.tm[0]:n.tm[1];if(t.length<4)t.push(p.id)}else if(n.sel.length<8)n.sel.push(p.id);
     render();document.getElementById('vnname').focus()}},
-  vnStart(){const n=ui.vNew;if(!vnOk(n))return;const {sel,tm,first,...c}=n;S.settings.vs=c;
+  vnStart(){const n=ui.vNew;if(!vnOk(n))return;const {sel,tm,first,...c}=n;const {input,...keep}=c;S.settings.vs=keep;
     const m=c.form==='teams'?vCreate(c,[...tm[0],...tm[1]],first,[tm[0].map((_,i)=>i),tm[1].map((_,i)=>tm[0].length+i)]):vCreate(c,sel,first);
     S.matches.push(m);save();A.openVs(m.id)},
-  vRematch(){const o=vm();const m=vCreate({mode:o.mode,in:o.in,out:o.out,variant:o.variant,legs:o.legsBo,sets:o.sets},o.players,(o.first+1)%nSides(o),o.teams);S.matches.push(m);save();A.openVs(m.id);toast(`Revanche: ${sideName(m,m.first)} hat den Anwurf.`)},
+  vRematch(){const o=vm();const m=vCreate({mode:o.mode,in:o.in,out:o.out,variant:o.variant,legs:o.legsBo,sets:o.sets,input:o.input,fixed:o.fixed},o.players,(o.first+1)%nSides(o),o.teams);S.matches.push(m);save();A.openVs(m.id);toast(`Revanche: ${sideName(m,m.first)} hat den Anwurf.`)},
   delVs(id){confirmM('Match löschen?','Alle Aufnahmen dieses Matches gehen verloren, auch in den Statistiken.','Löschen',()=>{S.matches=S.matches.filter(m=>m.id!==id);save()})},
   setIn(v){S.settings.inputMode=v;clearEd();save();render()},
   setTheme(v){S.settings.theme=v;applyTheme();save();render()},
