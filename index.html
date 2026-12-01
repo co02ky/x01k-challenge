@@ -266,6 +266,38 @@ h3.lab{font-size:1rem;margin:.9rem 0 .4rem}
   .vboard .pad.crp{grid-template-rows:5rem repeat(3,3.6rem)}
 }
 
+/* Versus: mehrere Spieler und Teams */
+.vboard.multi .vcol{min-width:0;min-height:0;display:flex;flex-direction:column;gap:.6rem;overflow:auto}
+.vcol.pa{grid-area:pa}.vcol.pb{grid-area:pb}
+.vp.sm{flex:1 1 0;min-height:7.5rem}
+.vp.sm .vbig{font-size:clamp(2.4rem,4.4vw,3.6rem);padding-top:.25rem}
+.vp.sm .vbl{display:none}
+.vp.sm .vlg{padding:.1rem .5rem .3rem;font-size:1rem}.vp.sm .vlg b{font-size:1.35rem}
+.vp dt.cm,.vp dd.cm{color:var(--green);font-weight:700}
+.vp.cur dt.cm,.vp.cur dd.cm{color:var(--ink)}
+.vmh{padding:.15rem .7rem;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line)}
+.vlog{width:100%;border-collapse:collapse;font-family:var(--cond);font-variant-numeric:tabular-nums}
+.vlog td{padding:.05rem .4rem;font-size:1.35rem;font-weight:600;border-top:1px solid rgba(255,255,255,.12)}
+.vlog td:first-child{text-align:left;color:var(--status-muted);font-weight:500}
+.vlog td+td{text-align:right;width:4.5rem}
+.vlog td.bust{color:#ffb4ad}
+.crm{width:100%;border-collapse:collapse;font-family:var(--cond);table-layout:fixed}
+.crm thead th{font-weight:600;color:var(--status-muted);font-size:1rem;padding:.1rem .2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crm thead th.cur{color:var(--status-ink);text-decoration:underline;text-underline-offset:3px}
+.crm tbody th{font-size:1.35rem;font-weight:700;width:3.4rem;text-align:center}
+.crm td{text-align:center;border-top:1px solid rgba(255,255,255,.15);padding:.05rem 0;color:var(--status-ink)}
+.crm tbody th{border-top:1px solid rgba(255,255,255,.15)}
+.crm td svg{width:1.55rem;height:1.55rem;vertical-align:middle}
+.crm td.cl{color:#9fe3b4}
+.crm tr.dead{opacity:.32}
+.crm tr.pts td,.crm tr.pts th{font-size:1.25rem;font-weight:700}
+.psel button.t1{border-color:#2b5797}.psel button.t1 .no{background:#2b5797;color:#fff;font-size:.85rem}
+.psel button.t2{border-color:var(--red)}.psel button.t2 .no{background:var(--red);color:#fff;font-size:.85rem}
+.vsline>span+span,.vmsc>span+span{margin-left:.9rem}
+.tlist{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.75rem}
+.tcard{border:1px solid var(--line);border-left:6px solid #2b5797;border-radius:6px;padding:.5rem .75rem;background:var(--surface)}
+.tcard.t2{border-left-color:var(--red)}
+
 /* Modal + toast */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:20}
 .mod{background:var(--surface);border-radius:12px;padding:1.25rem 1.3rem;max-width:540px;width:100%;max-height:90%;overflow:auto}
@@ -307,7 +339,7 @@ const DB={db:null,
 const TARGETS=[10100,50100,101000,201000,301000,401000,501000];
 const isEx=t=>t%1000!==0;
 const BAD=[163,166,169,172,173,175,176,178,179];
-const DEF={vs:{mode:'501',in:'straight',out:'double',variant:'standard',legs:5,sets:0},inputMode:'darts',theme:'system',font:'m',tiles:['avg','darts','avg100','score','s90','s130','s180'],wake:'idle'};
+const DEF={vs:{mode:'501',form:'single',in:'straight',out:'double',variant:'standard',legs:5,sets:0},inputMode:'darts',theme:'system',font:'m',tiles:['avg','darts','avg100','score','s90','s130','s180'],wake:'idle'};
 const defs=()=>JSON.parse(JSON.stringify(DEF));
 const normSet=s=>{s=s||{};const o={...defs(),...s};o.vs={...defs().vs,...(s.vs||{})};if(!s.tiles&&Array.isArray(s.tiles12))o.tiles=[...s.tiles12];delete o.tiles12;delete o.tiles34;if(o.wake===true)o.wake='idle';if(o.wake===false)o.wake='off';return o};
 let S={v:1,players:[],games:[],matches:[],settings:defs()};
@@ -407,7 +439,8 @@ const STATS={
   mq:{l:'Miss-Quote',f:a=>a.dD?fp(a.dmiss/a.dD):'–'}
 };
 
-/* ---------- Versus: 1 gegen 1 (301, 501, Cricket) ---------- */
+/* ---------- Versus: 301, 501, Cricket – Einzel (2 bis 8 Spieler) oder 2 Teams ---------- */
+/* Eine „Seite“ ist ein Spieler oder ein Team. Punkte/Rest gehören der Seite, Statistiken dem Spieler. */
 const CR=[20,19,18,17,16,15,25];
 const VMODES=[['301','301'],['501','501'],['cricket','Cricket']];
 const IN_L={straight:'Straight-In',double:'Double-In'};
@@ -416,10 +449,20 @@ const VAR_L={standard:'Mit Punkten',noscore:'No-Score'};
 const need=bo=>Math.floor(bo/2)+1;
 const vm=()=>S.matches.find(m=>m.id===ui.vId);
 const curLeg=m=>m.legs[m.legs.length-1];
-const cur=(m,L)=>(L.starter+L.visits.length)%2;
-const newLeg=m=>({starter:(m.first+m.legs.length)%2,visits:[],win:null});
+const nSides=m=>m.teams?m.teams.length:m.players.length;
+const sideOf=(m,pi)=>m.teams?m.teams.findIndex(t=>t.includes(pi)):pi;
+const sideMem=(m,si)=>m.teams?m.teams[si]:[si];
+const sideName=(m,si)=>m.teams?`Team ${si+1}`:pname(m.players[si]);
+const sideFull=(m,si)=>m.teams?m.teams[si].map(i=>pname(m.players[i])).join(' & '):pname(m.players[si]);
+const sidesOf=m=>[...Array(nSides(m)).keys()];
+/* Wer ist dran: Seiten reihum; im Team wechseln die Spieler, und jedes Leg beginnt ein anderer */
+const curSide=(m,L)=>(L.starter+L.visits.length)%nSides(m);
+function cur(m,L){const si=curSide(m,L);if(!m.teams)return si;const t=m.teams[si],k=L.visits.filter(v=>sideOf(m,v.p)===si).length;
+  return t[(k+Math.max(0,m.legs.indexOf(L)))%t.length]}
+const newLeg=m=>({starter:(m.first+m.legs.length)%nSides(m),visits:[],win:null});
 const mTitle=m=>m.mode==='cricket'?'Cricket':m.mode;
-const mRules=m=>m.mode==='cricket'?VAR_L[m.variant]:IN_L[m.in]+', '+OUT_L[m.out];
+const mForm=m=>m.teams?`Teams ${m.teams.map(t=>t.length).join(' gegen ')}`:nSides(m)>2?`${nSides(m)} Spieler`:'1 gegen 1';
+const mRules=m=>(m.mode==='cricket'?VAR_L[m.variant]:IN_L[m.in]+', '+OUT_L[m.out]);
 const mFmt=m=>(m.sets?`Best of ${m.sets} Sätze, je Best of ${m.legsBo} Legs`:m.legsBo===1?'1 Leg':`Best of ${m.legsBo} Legs`);
 const mLast=m=>{for(let i=m.legs.length-1;i>=0;i--){const v=m.legs[i].visits;if(v.length)return v[v.length-1].t}return m.created};
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -427,10 +470,10 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 /* Mit einem Dart auszumachender Rest */
 function one(m,r){if(r<=0)return false;const dbl=(r<=40&&r%2===0)||r===50,trp=r<=60&&r%3===0;
   if(m.out==='single')return r<=20||r===25||dbl||trp;return m.out==='master'?dbl||trp:dbl}
-/* Eine X01-Aufnahme auf den Spielerstand p anwenden */
-function x01Step(m,p,d){const before=p.rest;let r=before,s=0,used=0,bust=false,co=false,pre=0,dad=0;const cnt=[];
+/* Eine X01-Aufnahme: Rest und Double-In gehören der Seite sd, die Statistik dem Spieler p */
+function x01Step(m,sd,p,d){const before=sd.rest;let r=before,s=0,used=0,bust=false,co=false,pre=0,dad=0;const cnt=[];
   for(const [f,k] of d){used++;const v=f*k;
-    if(!p.inn){if(k===2&&f>0)p.inn=true;else{pre++;cnt.push(false);continue}}
+    if(!sd.inn){if(k===2&&f>0)sd.inn=true;else{pre++;cnt.push(false);continue}}
     if(one(m,r))dad++;
     const nr=r-v,okOut=m.out==='single'?true:m.out==='double'?k===2:k>=2;
     if(nr<0||(nr===0&&!okOut)||(nr===1&&m.out!=='single')){bust=true;cnt.push(false);break}
@@ -438,34 +481,35 @@ function x01Step(m,p,d){const before=p.rest;let r=before,s=0,used=0,bust=false,c
   if(bust){s=0;r=before}
   const vi=p.vis;p.vis++;p.darts+=used;p.score+=s;p.pre+=pre;p.dad+=dad;if(vi<3){p.f9s+=s;p.f9d+=used}
   if(s>p.hi)p.hi=s;if(s===180)p.s180++;else if(s>=140)p.s140++;else if(s>=100)p.s100++;
-  p.rest=r;p.last=bust?'Bust':s;if(co)p.co=before;
+  p.last=bust?'Bust':s;if(co)p.co=before;sd.rest=r;sd.last=p.last;sd.darts+=used;
   return {s,used,bust,co,cnt,end:bust||co,win:co,rest:r}}
-/* Eine Cricket-Aufnahme anwenden (Marks, Punkte, Sieg) */
-function crStep(m,P,pi,d){const me=P[pi],op=P[1-pi];let used=0,mk=0,win=false;const cnt=[];
+/* Eine Cricket-Aufnahme (Einzel, beliebig viele Spieler): Punkte gibt es, solange mindestens ein Gegner das Feld offen hat */
+function crStep(m,P,Q,pi,d){const me=P[pi],ops=P.filter((o,i)=>i!==pi),q=Q[pi];let used=0,mk=0,win=false;const cnt=[];
   for(const [f,k] of d){used++;if(!CR.includes(f)){cnt.push(false);continue}
     const b=me.mk[f],cl=b<3?Math.min(3-b,k):0,ex=k-cl;me.mk[f]=Math.min(3,b+k);let eff=cl;
-    if(ex&&op.mk[f]<3&&m.variant!=='noscore'){me.pts+=ex*f;eff+=ex}
+    if(ex&&m.variant!=='noscore'&&ops.some(o=>o.mk[f]<3)){me.pts+=ex*f;eff+=ex}
     mk+=eff;cnt.push(eff>0);
-    if(CR.every(x=>me.mk[x]>=3)&&(m.variant==='noscore'||me.pts>=op.pts)){win=true;break}}
-  me.vis++;me.darts+=used;me.marks+=mk;me.last=mk;
+    if(CR.every(x=>me.mk[x]>=3)&&(m.variant==='noscore'||ops.every(o=>me.pts>=o.pts))){win=true;break}}
+  q.vis++;q.darts+=used;q.marks+=mk;q.last=mk;me.darts+=used;me.marks+=mk;me.last=mk;
   return {used,mk,cnt,end:win,win}}
-function legP(m){return [0,1].map(()=>m.mode==='cricket'?{mk:Object.fromEntries(CR.map(f=>[f,0])),pts:0,darts:0,marks:0,vis:0,last:null}
-  :{rest:m.start,inn:m.in!=='double',darts:0,score:0,vis:0,f9s:0,f9d:0,dad:0,hi:0,s100:0,s140:0,s180:0,co:0,pre:0,last:null})}
-const step=(m,P,pi,d)=>m.mode==='cricket'?crStep(m,P,pi,d):x01Step(m,P[pi],d);
+function legP(m){const x=m.mode!=='cricket';
+  const P=sidesOf(m).map(()=>x?{rest:m.start,inn:m.in!=='double',darts:0,last:null}:{mk:Object.fromEntries(CR.map(f=>[f,0])),pts:0,darts:0,marks:0,last:null});
+  const Q=m.players.map(()=>x?{darts:0,score:0,vis:0,f9s:0,f9d:0,dad:0,hi:0,s100:0,s140:0,s180:0,co:0,pre:0,last:null}:{darts:0,marks:0,vis:0,last:null});
+  return {P,Q}}
+const step=(m,P,Q,pi,d)=>m.mode==='cricket'?crStep(m,P,Q,pi,d):x01Step(m,P[sideOf(m,pi)],Q[pi],d);
 /* Leg aus den gespeicherten Darts nachspielen */
-function legRun(m,L){const P=legP(m),out=[];let win=null;
-  for(const v of L.visits){if(win!=null)break;const r=step(m,P,v.p,v.d);r.p=v.p;out.push(r);if(r.win)win=v.p}
-  return {P,out,win}}
-function mState(m){const sets=[0,0],legs=[0,0],tot=[0,0];let setNo=1,legNo=1;
+function legRun(m,L){const {P,Q}=legP(m),out=[];let win=null;
+  for(const v of L.visits){if(win!=null)break;const r=step(m,P,Q,v.p,v.d);r.p=v.p;r.si=sideOf(m,v.p);out.push(r);if(r.win)win=r.si}
+  return {P,Q,out,win}}
+function mState(m){const n=nSides(m),sets=Array(n).fill(0),legs=Array(n).fill(0),tot=Array(n).fill(0);let setNo=1,legNo=1;
   for(const L of m.legs){if(L.win==null)break;tot[L.win]++;legs[L.win]++;legNo++;
-    if(m.sets&&legs[L.win]>=need(m.legsBo)){sets[L.win]++;legs[0]=legs[1]=0;setNo++;legNo=1}}
-  const done=m.sets?Math.max(...sets)>=need(m.sets):Math.max(...legs)>=need(m.legsBo);
-  const winner=!done?null:m.sets?(sets[0]>sets[1]?0:1):(legs[0]>legs[1]?0:1);
-  return {sets,legs,tot,setNo,legNo,done,winner}}
-const mScore=(m,ms)=>m.sets?`${ms.sets[0]} : ${ms.sets[1]}`:`${ms.tot[0]} : ${ms.tot[1]}`;
+    if(m.sets&&legs[L.win]>=need(m.legsBo)){sets[L.win]++;legs.fill(0);setNo++;legNo=1}}
+  const arr=m.sets?sets:tot,w=arr.findIndex(v=>v>=need(m.sets||m.legsBo));
+  return {sets,legs,tot,setNo,legNo,done:w>=0,winner:w>=0?w:null}}
+const mScore=(m,ms)=>(m.sets?ms.sets:ms.tot).join(' : ');
 function mDur(m){let d=0,lt=null;for(const L of m.legs)for(const v of L.visits){if(lt!=null)d+=Math.min(v.t-lt,300000);lt=v.t}return d}
 /* Vorschau der laufenden Eingabe */
-function vPrev(m){const L=curLeg(m),st=legRun(m,L),pi=cur(m,L),P=clone(st.P),r=step(m,P,pi,ui.ed.darts);return {L,st,P,pi,r}}
+function vPrev(m){const L=curLeg(m),st=legRun(m,L),pi=cur(m,L),si=sideOf(m,pi),P=clone(st.P),Q=clone(st.Q),r=step(m,P,Q,pi,ui.ed.darts);return {L,st,P,Q,pi,si,r}}
 function vApply(m,d,t,quiet){const L=curLeg(m),pi=cur(m,L);L.visits.push({p:pi,t,d});const st=legRun(m,L);
   if(st.win!=null){L.win=st.win;const ms=mState(m);
     if(ms.done){m.finished=t;m.winner=ms.winner;if(!quiet)ui.modal={type:'vwin'}}
@@ -483,26 +527,28 @@ function vCommit(){const m=vm();if(!vCan(m))return;let d=ui.ed.darts.map(x=>[...
 function vUndo(){const m=vm();let L=curLeg(m);
   if(!L.visits.length){if(m.legs.length<=1){toast('Noch keine Aufnahme eingetragen.');return}m.legs.pop();L=curLeg(m)}
   const v=L.visits.pop();L.win=null;m.finished=null;m.winner=null;clearEd();ui.ed.darts=v.d.map(x=>[...x]);ui.modal=null;save();render()}
-function vCreate(c,players,first){const m={id:uid(),mode:c.mode,start:c.mode==='cricket'?null:+c.mode,in:c.in,out:c.out,variant:c.variant,legsBo:+c.legs,sets:+c.sets,players:[...players],first,created:Date.now(),finished:null,winner:null,legs:[]};
-  m.legs.push(newLeg(m));return m}
+function vCreate(c,players,first,teams){const m={id:uid(),mode:c.mode,start:c.mode==='cricket'?null:+c.mode,in:c.in,out:c.out,variant:c.variant,legsBo:+c.legs,sets:+c.sets,players:[...players],first,created:Date.now(),finished:null,winner:null,legs:[]};
+  if(teams)m.teams=teams.map(t=>[...t]);m.legs.push(newLeg(m));return m}
 
-/* Statistik über Matches und Zeiträume */
-function vCalc(pid,mode,[a,b],mid){const r={all:pid==='all',mt:0,mw:0,lp:0,lw:0,xd:0,xs:0,xv:0,f9s:0,f9d:0,hi:0,s100:0,s140:0,s180:0,dad:0,coN:0,hf:0,bl:null,wld:0,cd:0,marks:0,cv:0,cbl:null,clw:0};
+/* Statistik über Matches und Zeiträume (immer je Spieler, auch im Team) */
+function vCalc(pid,mode,[a,b],mid){const r={all:pid==='all',mt:0,mw:0,lp:0,lw:0,xd:0,xs:0,xv:0,f9s:0,f9d:0,hi:0,s100:0,s140:0,s180:0,dad:0,coN:0,hf:0,bl:null,wld:0,wl:0,cd:0,marks:0,cv:0,cbl:null,clw:0};
   for(const m of S.matches){if(mid&&m.id!==mid)continue;if(mode!=='all'&&String(m.mode)!==mode)continue;
-    const idx=pid==='all'?[0,1]:[m.players.indexOf(pid)].filter(i=>i>=0);if(!idx.length)continue;const x=m.mode!=='cricket';
-    if(m.finished&&m.finished>=a&&m.finished<b){r.mt++;if(!r.all&&m.winner===idx[0])r.mw++}
+    const idx=pid==='all'?m.players.map((_,i)=>i):[m.players.indexOf(pid)].filter(i=>i>=0);if(!idx.length)continue;const x=m.mode!=='cricket';
+    if(m.finished&&m.finished>=a&&m.finished<b){r.mt++;if(!r.all&&m.winner===sideOf(m,idx[0]))r.mw++}
     for(const L of m.legs){if(!L.visits.length)continue;const t=L.visits[L.visits.length-1].t;if(t<a||t>=b)continue;
       const st=legRun(m,L);if(L.win!=null)r.lp++;
-      for(const i of idx){const p=st.P[i],won=L.win===i;if(won&&!r.all)r.lw++;
+      for(const i of idx){const p=st.Q[i],si=sideOf(m,i),won=L.win===si;if(won&&!r.all)r.lw++;
+        const once=won&&(!r.all||st.out[st.out.length-1].p===i),ld=once?st.P[si].darts:0;
         if(x){r.xd+=p.darts;r.xs+=p.score;r.xv+=p.vis;r.f9s+=p.f9s;r.f9d+=p.f9d;if(p.hi>r.hi)r.hi=p.hi;r.s100+=p.s100;r.s140+=p.s140;r.s180+=p.s180;r.dad+=p.dad;
-          if(won){r.coN++;if(p.co>r.hf)r.hf=p.co;r.wld+=p.darts;r.bl=r.bl==null?p.darts:Math.min(r.bl,p.darts)}}
-        else{r.cd+=p.darts;r.marks+=p.marks;r.cv+=p.vis;if(won){r.clw++;r.cbl=r.cbl==null?p.darts:Math.min(r.cbl,p.darts)}}}}}
+          if(p.co){r.coN++;if(p.co>r.hf)r.hf=p.co}
+          if(once){r.wl++;r.wld+=ld;r.bl=r.bl==null?ld:Math.min(r.bl,ld)}}
+        else{r.cd+=p.darts;r.marks+=p.marks;r.cv+=p.vis;if(once){r.clw++;r.cbl=r.cbl==null?ld:Math.min(r.cbl,ld)}}}}}
   return r}
 const VROWS=[
   ['g','Umfang'],['Matches',r=>r.mt,fi,0],['Gewonnene Matches',r=>r.all?null:r.mw,fi,1],['Siegquote',r=>r.all||!r.mt?null:r.mw/r.mt,fp,1],['Legs gespielt',r=>r.lp,fi,0],['Legs gewonnen',r=>r.all?null:r.lw,fi,1],
   ['g','X01: Average','x'],['3-Dart-AVG',r=>r.xd?r.xs/r.xd*3:null,f1,1,'x'],['First-9-AVG',r=>r.f9d?r.f9s/r.f9d*3:null,f1,1,'x'],['Höchste Aufnahme',r=>r.xv?r.hi:null,fi,1,'x'],
   ['g','X01: Scoring','x'],['100+ Aufnahmen',r=>r.xv?r.s100:null,fi,1,'x'],['140+ Aufnahmen',r=>r.xv?r.s140:null,fi,1,'x'],['180er',r=>r.xv?r.s180:null,fi,1,'x'],
-  ['g','X01: Checkout','x'],['Checkout-Quote',r=>r.dad?r.coN/r.dad:null,fp,1,'x'],['Darts auf ein Finish',r=>r.xv?r.dad:null,fi,0,'x'],['Höchstes Finish',r=>r.coN?r.hf:null,fi,1,'x'],['Bestes Leg (Darts)',r=>r.bl,fi,-1,'x'],['Ø Darts pro gewonnenem Leg',r=>r.coN?r.wld/r.coN:null,f1,-1,'x'],
+  ['g','X01: Checkout','x'],['Checkout-Quote',r=>r.dad?r.coN/r.dad:null,fp,1,'x'],['Checkouts',r=>r.xv?r.coN:null,fi,1,'x'],['Darts auf ein Finish',r=>r.xv?r.dad:null,fi,0,'x'],['Höchstes Finish',r=>r.coN?r.hf:null,fi,1,'x'],['Bestes Leg (Darts)',r=>r.bl,fi,-1,'x'],['Ø Darts pro gewonnenem Leg',r=>r.wl?r.wld/r.wl:null,f1,-1,'x'],
   ['g','Cricket','c'],['MPR (Marks pro Aufnahme)',r=>r.cd?r.marks/r.cd*3:null,f2,1,'c'],['Marks',r=>r.cv?r.marks:null,fi,0,'c'],['Darts',r=>r.cv?r.cd:null,fi,0,'c'],['Bestes Leg (Darts)',r=>r.cbl,fi,-1,'c']];
 const vRowCat=rw=>rw[0]==='g'?rw[2]:rw[4];
 
@@ -510,12 +556,15 @@ const vRowCat=rw=>rw[0]==='g'?rw[2]:rw[4];
 const markSvg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" ${n?`role="img" aria-label="${n} von 3"`:'aria-hidden="true"'}>${n>=1?'<path d="M6 18L18 6"/>':''}${n>=2?'<path d="M6 6L18 18"/>':''}${n>=3?'<circle cx="12" cy="12" r="10.2"/>':''}</svg>`;
 
 /* ---------- Versus: Ansichten ---------- */
+function vScoreLine(m,ms){const sc=m.sets?ms.sets:ms.tot,nm=si=>`<b class="${m.finished&&m.winner===si?'win':''}">${esc(sideFull(m,si))}</b>`;
+  if(nSides(m)===2)return `${nm(0)} <span class="cnum">${sc[0]} : ${sc[1]}</span> ${nm(1)}`;
+  return sidesOf(m).map(si=>`<span>${nm(si)} <span class="cnum">${sc[si]}</span></span>`).join('')}
 function vVersus(){
   const run=S.matches.filter(m=>!m.finished).sort((a,b)=>mLast(b)-mLast(a));
   const fin=S.matches.filter(m=>m.finished).sort((a,b)=>b.finished-a.finished);
-  const row=m=>{const ms=mState(m),[a,b]=m.players;const nm=i=>`<b class="${m.finished&&m.winner===i?'win':''}">${esc(pname(m.players[i]))}</b>`;
-    return `<div class="row"><div class="grow"><span class="cnum">${mTitle(m)}</span> <span class="muted small">${m.finished?'beendet am '+dstr(m.finished):'gestartet '+dstr(m.created)+', zuletzt gespielt '+dstr(mLast(m))}</span>
-    <div class="vsline">${nm(0)} <span class="cnum">${mScore(m,ms)}</span> ${nm(1)}${m.sets?' <span class="muted small">Sätze</span>':''}</div>
+  const row=m=>{const ms=mState(m);
+    return `<div class="row"><div class="grow"><span class="cnum">${mTitle(m)}</span> <span class="muted small">${mForm(m)}, ${m.finished?'beendet am '+dstr(m.finished):'gestartet '+dstr(m.created)+', zuletzt gespielt '+dstr(mLast(m))}</span>
+    <div class="vsline">${vScoreLine(m,ms)}${m.sets?' <span class="muted small">Sätze</span>':''}</div>
     <div class="muted small">${mRules(m)}, ${mFmt(m)}</div></div>
     ${m.finished?`<button class="btn" data-a="vsum" data-v="${m.id}">Ansehen</button>`:`<button class="btn pri" data-a="openVs" data-v="${m.id}">Fortsetzen</button><button class="btn" data-a="vsum" data-v="${m.id}">Übersicht</button>`}
     <button class="btn dan sm" data-a="delVs" data-v="${m.id}">Löschen</button></div>`};
@@ -525,16 +574,29 @@ function vVersus(){
     <h2>Beendete Matches</h2><div class="list">${fin.map(row).join('')||'<div class="empty">Noch kein Match beendet.</div>'}</div>
   </div></div></div>`}
 
+function vnOk(n){return n.form==='teams'?n.tm.every(t=>t.length>=2&&t.length<=4):n.sel.length>=2&&n.sel.length<=8}
 function vVsNew(){
-  const n=ui.vNew,x=n.mode!=='cricket',pl=S.players.filter(p=>!p.archived).sort(byName);
+  const n=ui.vNew,x=n.mode!=='cricket',tm=n.form==='teams',pl=S.players.filter(p=>!p.archived).sort(byName);
   const seg=(a,curv,opts,lab)=>`<div class="seg" role="group" aria-label="${lab}">${opts.map(([v,l])=>`<button class="${String(curv)===String(v)?'on':''}" data-a="${a}" data-v="${v}" aria-pressed="${String(curv)===String(v)}">${l}</button>`).join('')}</div>`;
-  const inT={straight:'Jeder Treffer zählt sofort.',double:'Punkte zählen erst ab dem ersten Doppel (Bull zählt als Doppel). Dieser Dart zählt mit.'}[n.in];
+  const inT={straight:'Jeder Treffer zählt sofort.',double:`Punkte zählen erst ab dem ersten Doppel (Bull zählt als Doppel). Dieser Dart zählt mit.${tm?' Im Team reicht ein Doppel, dann ist das ganze Team im Spiel.':''}`}[n.in];
   const outT={double:'Der letzte Dart muss ein Doppel sein, das genau auf 0 bringt (Bull zählt als Doppel).',single:'Jeder Dart, der genau auf 0 bringt, beendet das Leg.',master:'Der letzte Dart muss ein Doppel oder Triple sein.'}[n.out]+(n.out==='single'?' Wer unter 0 kommt, hat Bust.':' Wer unter 0 kommt, auf 1 landet oder ohne passendes Feld auf 0 kommt, hat Bust.');
-  const crT=n.variant==='noscore'?'Wer zuerst 15 bis 20 und Bull je dreimal getroffen hat, gewinnt das Leg. Punkte gibt es nicht.':'Felder 15 bis 20 und Bull je dreimal treffen, um sie zu schließen. Weitere Treffer auf ein Feld, das der Gegner noch offen hat, bringen Punkte. Gewonnen hat, wer alles geschlossen hat und mindestens gleich viele Punkte hat.';
-  const fmtT=(n.sets?`Wer zuerst ${need(n.sets)} Sätze gewinnt, gewinnt das Match. Einen Satz gewinnt, wer zuerst ${need(n.legs)} Leg${need(n.legs)>1?'s':''} holt.`:n.legs===1?'Ein einzelnes Leg entscheidet das Match.':`Wer zuerst ${need(n.legs)} Legs gewinnt, gewinnt das Match.`)+' Der Anwurf wechselt mit jedem Leg.';
+  const crT=n.variant==='noscore'?'Wer zuerst 15 bis 20 und Bull je dreimal getroffen hat, gewinnt das Leg. Punkte gibt es nicht.':'Felder 15 bis 20 und Bull je dreimal treffen, um sie zu schließen. Weitere Treffer bringen Punkte, solange mindestens ein Gegner das Feld noch offen hat. Gewonnen hat, wer alles geschlossen hat und mindestens so viele Punkte hat wie jeder Gegner.';
+  const fmtT=(n.sets?`Wer zuerst ${need(n.sets)} Sätze gewinnt, gewinnt das Match. Einen Satz gewinnt, wer zuerst ${need(n.legs)} Leg${need(n.legs)>1?'s':''} holt.`:n.legs===1?'Ein einzelnes Leg entscheidet das Match.':`Wer zuerst ${need(n.legs)} Legs gewinnt, gewinnt das Match.`)+(tm?' Der Anwurf wechselt mit jedem Leg zwischen den Teams.':' Der Anwurf wandert mit jedem Leg einen Spieler weiter.');
+  let who;
+  if(tm){const ti=id=>n.tm[0].includes(id)?0:n.tm[1].includes(id)?1:-1;
+    who=`<p class="muted small" style="margin-top:0">Antippen ordnet zu: einmal Team 1, zweimal Team 2, dreimal wieder heraus. Je Team 2 bis 4 Spieler. Die Reihenfolge im Team ist die Wurfreihenfolge.</p>
+    <div class="psel">${pl.map(p=>{const t=ti(p.id);return `<button class="${t>=0?'on t'+(t+1):''}" data-a="vnP" data-v="${p.id}" aria-pressed="${t>=0}"><span class="no">${t>=0?'T'+(t+1):''}</span>${esc(p.name)}</button>`}).join('')||'<p class="muted">Noch keine Spieler angelegt.</p>'}</div>
+    <div class="tlist">${n.tm.map((t,i)=>`<div class="tcard t${i+1}"><b>Team ${i+1}</b> <span class="muted small">${t.length} Spieler</span><div>${t.map(id=>esc(pname(id))).join(', ')||'<span class="muted">noch leer</span>'}</div></div>`).join('')}</div>`}
+  else who=`<p class="muted small" style="margin-top:0">2 bis 8 Spieler wählen. Die Reihenfolge der Auswahl ist die Wurfreihenfolge.</p>
+    <div class="psel">${pl.map(p=>{const i=n.sel.indexOf(p.id);return `<button class="${i>=0?'on':''}" data-a="vnP" data-v="${p.id}" aria-pressed="${i>=0}"><span class="no">${i>=0?i+1:''}</span>${esc(p.name)}</button>`}).join('')||'<p class="muted">Noch keine Spieler angelegt.</p>'}</div>`;
+  const ok=vnOk(n);
+  const first=ok?(tm?seg('vnFirst',n.first,[[0,'Team 1'],[1,'Team 2']],'Anwurf'):seg('vnFirst',n.first,n.sel.map((id,i)=>[i,esc(pname(id))]),'Anwurf')):'';
+  const cnt=tm?`Team 1: ${n.tm[0].length}, Team 2: ${n.tm[1].length} Spieler`:`${n.sel.length} von 8 Spielern ausgewählt`;
   return `<div class="scr">${topbar('Neues Match','versus')}<div class="body"><div class="wrap">
     <h2 style="margin-top:0">Spielmodus</h2>
     <div class="targets vmodes">${VMODES.map(([v,l])=>`<button class="${n.mode===v?'on':''}" data-a="vnMode" data-v="${v}" aria-pressed="${n.mode===v}">${l}</button>`).join('')}</div>
+    <h2>Spielform</h2>${x?seg('vnForm',n.form,[['single','Einzel (2 bis 8 Spieler)'],['teams','2 Teams (je 2 bis 4 Spieler)']],'Spielform'):seg('vnForm','single',[['single','Einzel (2 bis 8 Spieler)']],'Spielform')}
+    <p class="muted small hintp">${tm?'Jedes Team spielt einen gemeinsamen Rest herunter. Die Teams werfen abwechselnd, im Team wechseln sich die Spieler ab. Jeder Spieler bekommt seine eigene Statistik.':x?'Jeder spielt für sich. Mit zwei Spielern ist das ein klassisches 1 gegen 1.':'Cricket wird ohne Teams gespielt, mit 2 bis 8 Spielern.'}</p>
     <h2>Regeln</h2>
     ${x?`<h3 class="lab">Einstieg</h3>${seg('vnIn',n.in,[['straight','Straight-In'],['double','Double-In']],'Einstieg')}<p class="muted small hintp">${inT}</p>
       <h3 class="lab">Ausstieg</h3>${seg('vnOut',n.out,[['double','Double-Out'],['single','Single-Out'],['master','Master-Out']],'Ausstieg')}<p class="muted small hintp">${outT}</p>`
@@ -543,12 +605,10 @@ function vVsNew(){
     <h3 class="lab">Sätze</h3>${seg('vnSets',n.sets,[[0,'Ohne Sätze'],[3,'Best of 3'],[5,'Best of 5']],'Sätze')}
     <h3 class="lab">Legs${n.sets?' pro Satz':''}</h3>${seg('vnLegs',n.legs,[[1,'1 Leg'],[3,'Best of 3'],[5,'Best of 5'],[7,'Best of 7'],[9,'Best of 9'],[11,'Best of 11']],'Legs')}
     <p class="muted small hintp">${fmtT}</p>
-    <h2>Spieler</h2>
-    <p class="muted small" style="margin-top:0">Genau zwei Spieler wählen. Spieler 1 hat den Anwurf im ersten Leg, zum Beispiel nach dem Ausbullen.</p>
-    <div class="psel">${pl.map(p=>{const i=n.sel.indexOf(p.id);return `<button class="${i>=0?'on':''}" data-a="vnP" data-v="${p.id}" aria-pressed="${i>=0}"><span class="no">${i>=0?i+1:''}</span>${esc(p.name)}</button>`}).join('')||'<p class="muted">Noch keine Spieler angelegt.</p>'}</div>
+    <h2>${tm?'Teams':'Spieler'}</h2>${who}
     <div class="addp"><input type="text" id="vnname" placeholder="Neuen Spieler anlegen" maxlength="24" aria-label="Name des neuen Spielers"><button class="btn" data-a="vnAdd">Anlegen</button></div>
-    <div class="startbar"><button class="btn pri big" data-a="vnStart" ${n.sel.length===2?'':'disabled'}>Match starten</button>
-      ${n.sel.length===2?`<button class="btn" data-a="vnSwap">Anwurf tauschen</button><span class="muted">${esc(pname(n.sel[0]))} beginnt</span>`:`<span class="muted">${n.sel.length} von 2 Spielern ausgewählt</span>`}</div>
+    ${ok?`<h2>Wer beginnt das erste Leg?</h2>${first}`:''}
+    <div class="startbar"><button class="btn pri big" data-a="vnStart" ${ok?'':'disabled'}>Match starten</button><span class="muted">${cnt}</span></div>
   </div></div></div>`}
 
 function vLastLabel(m){for(let i=m.legs.length-1;i>=0;i--){const L=m.legs[i];if(!L.visits.length)continue;const st=legRun(m,L),r=st.out[st.out.length-1];
@@ -561,7 +621,7 @@ function padVs(m,pv){
   let who,em;
   if(fin){who='Match beendet';em=''}
   else if(ed.sel!=null&&ed.darts[ed.sel]){who=`Dart ${ed.sel+1} ändern`;em=x?r.s:r.mk+' M'}
-  else if(x){const p=pv.st.P[pv.pi];
+  else if(x){const p=pv.st.P[pv.si];
     who=!ed.darts.length?`${name} am Wurf, Rest ${p.rest}${p.inn?'':', Double-In offen'}`:r.bust?`${name}: Bust`:r.co?`${name}: Checkout!`:`${name}: Rest danach ${r.rest}`;em=r.bust?'Bust':r.s}
   else{who=!ed.darts.length?`${name} am Wurf`:r.win?`${name}: Leg gewonnen!`:`${name}: ${r.mk} Mark${r.mk===1?'':'s'}`;em=r.mk+' M'}
   const lv=vLastLabel(m);
@@ -576,80 +636,97 @@ function padVs(m,pv){
 
 function vVsGame(){
   const m=vm();if(!m){ui.screen='versus';return vVersus()}
-  const x=m.mode!=='cricket',ms=mState(m),pv=vPrev(m),L=pv.L,fin=!!m.finished,pi=fin?null:pv.pi;
-  const show=x?pv.st.P:(ui.ed.darts.length&&!fin?pv.P:pv.st.P);
-  const agg=[0,1].map(i=>vCalc(m.players[i],'all',[0,8.64e15],m.id));
-  const panel=i=>{const p=show[i],a=agg[i],c=pi===i;
-    const rows=x?[['AVG Match',a.xd?f1(a.xs/a.xd*3):'–'],['AVG Leg',p.darts?f1(p.score/p.darts*3):'–'],['First-9-AVG',a.f9d?f1(a.f9s/a.f9d*3):'–'],['Darts im Leg',fi(p.darts)],['Letzte',p.last==null?'–':p.last],['Checkout',a.dad?fp(a.coN/a.dad):'–']]
-      :[['MPR Match',a.cd?f2(a.marks/a.cd*3):'–'],['MPR Leg',p.darts?f2(p.marks/p.darts*3):'–'],['Darts im Leg',fi(p.darts)],['Letzte',p.last==null?'–':p.last+' Marks']];
-    const won=fin&&m.winner===i;
-    return `<article class="vp ${i?'pb':'pa'} ${c?'cur':''}"><header><span class="vn">${c?'› ':''}${esc(pname(m.players[i]))}</span>${c?'<span class="dran">ist dran</span>':''}${won?'<span class="dran">gewinnt</span>':''}${L.starter===i&&!fin?'<span class="anw" title="Anwurf in diesem Leg">Anwurf</span>':''}${x&&!p.inn?'<span class="tag">Double-In offen</span>':''}</header>
+  const x=m.mode!=='cricket',ms=mState(m),pv=vPrev(m),L=pv.L,fin=!!m.finished,pi=fin?null:pv.pi,psi=fin?null:pv.si,n=nSides(m),many=n>2;
+  const show=x?pv.st.P:(ui.ed.darts.length&&!fin?pv.P:pv.st.P),Q=pv.st.Q;
+  const agg=m.players.map(id=>vCalc(id,'all',[0,8.64e15],m.id));
+  const avgM=i=>{const a=agg[i];return x?(a.xd?f1(a.xs/a.xd*3):'–'):(a.cd?f2(a.marks/a.cd*3):'–')};
+  const panel=(si,cls)=>{const p=show[si],c=psi===si,won=fin&&m.winner===si;let rows;
+    if(m.teams)rows=[...sideMem(m,si).map(i=>[`${i===pi?'› ':''}${esc(pname(m.players[i]))}`,avgM(i),i===pi?'cm':'']),['Darts im Leg',fi(p.darts)],['Letzte',p.last==null?'–':p.last]];
+    else{const q=Q[si],a=agg[si];
+      rows=many?(x?[['AVG Leg',q.darts?f1(q.score/q.darts*3):'–'],['Letzte',q.last==null?'–':q.last]]:[['MPR Leg',q.darts?f2(q.marks/q.darts*3):'–'],['Letzte',q.last==null?'–':q.last+' Marks']])
+      :x?[['AVG Match',avgM(si)],['AVG Leg',q.darts?f1(q.score/q.darts*3):'–'],['First-9-AVG',a.f9d?f1(a.f9s/a.f9d*3):'–'],['Darts im Leg',fi(q.darts)],['Letzte',q.last==null?'–':q.last],['Checkout',a.dad?fp(a.coN/a.dad):'–']]
+        :[['MPR Match',avgM(si)],['MPR Leg',q.darts?f2(q.marks/q.darts*3):'–'],['Darts im Leg',fi(q.darts)],['Letzte',q.last==null?'–':q.last+' Marks']]}
+    const lg=m.sets?ms.legs[si]:ms.tot[si];
+    return `<article class="vp ${cls} ${many?'sm':''} ${c?'cur':''}"><header><span class="vn">${c?'› ':''}${esc(sideName(m,si))}</span>${c?'<span class="dran">ist dran</span>':''}${won?'<span class="dran">gewinnt</span>':''}${L.starter===si&&!fin?'<span class="anw" title="Anwurf in diesem Leg">Anwurf</span>':''}${x&&!p.inn?'<span class="tag">Double-In offen</span>':''}</header>
       <div class="vbig">${x?p.rest:p.pts}</div><div class="vbl">${x?'Rest':'Punkte'}</div>
-      <div class="vlg">${m.sets?`<span><b>${ms.sets[i]}</b> ${ms.sets[i]===1?'Satz':'Sätze'}</span>`:''}<span><b>${m.sets?ms.legs[i]:ms.tot[i]}</b> ${(m.sets?ms.legs[i]:ms.tot[i])===1?'Leg':'Legs'}</span></div>
-      <dl>${rows.map(([l,v])=>`<dt>${l}</dt><dd>${v}</dd>`).join('')}</dl></article>`};
+      <div class="vlg">${m.sets?`<span><b>${ms.sets[si]}</b> ${ms.sets[si]===1?'Satz':'Sätze'}</span>`:''}<span><b>${lg}</b> ${lg===1?'Leg':'Legs'}</span></div>
+      ${m.teams?'<div class="vmh">AVG im Match</div>':''}<dl>${rows.map(([l,v,c2])=>`<dt class="${c2||''}">${l}</dt><dd class="${c2||''}">${v}</dd>`).join('')}</dl></article>`};
   const legLab=fin?'Match beendet':(m.sets?`Satz ${ms.setNo}, Leg ${ms.legNo}`:`Leg ${ms.legNo}`);
+  const head=`<div class="vsth"><b>${legLab}</b><span>${mFmt(m)}</span></div>`;
   let center;
-  if(x){const rounds=[];pv.st.out.forEach((r,k)=>{const ri=Math.floor(k/2);(rounds[ri]=rounds[ri]||[null,null])[r.p]=r});
+  if(x&&!many){const rounds=[];pv.st.out.forEach((r,k)=>{const ri=Math.floor(k/2);(rounds[ri]=rounds[ri]||[null,null])[r.si]=r});
     const cell=r=>r?`<td class="${r.bust?'bust':''}">${r.bust?'Bust':r.s}</td><td>${r.rest}</td>`:'<td></td><td></td>';
     const shown=rounds.slice(-5),off=rounds.length-shown.length;
-    center=`<section class="vst" aria-label="Schreibtafel"><div class="vsth"><b>${legLab}</b><span>${mFmt(m)}</span></div>
-      <table class="chalk"><thead><tr><th colspan="2">${esc(pname(m.players[0]))}</th><th></th><th colspan="2">${esc(pname(m.players[1]))}</th></tr></thead>
+    center=`<section class="vst" aria-label="Schreibtafel">${head}
+      <table class="chalk"><thead><tr><th colspan="2">${esc(sideName(m,0))}</th><th></th><th colspan="2">${esc(sideName(m,1))}</th></tr></thead>
       <tbody><tr class="startrow"><td></td><td>${m.start}</td><td></td><td></td><td>${m.start}</td></tr>${shown.map((rd,j)=>`<tr>${cell(rd[0])}<td class="dc">${(off+j+1)*3}</td>${cell(rd[1])}</tr>`).join('')}</tbody></table></section>`}
-  else center=`<section class="crt" aria-label="Cricket-Tafel"><div class="vsth"><b>${legLab}</b><span>${mFmt(m)}</span></div>${CR.map(f=>{const a=show[0].mk[f],b=show[1].mk[f];return `<div class="crr ${a>=3&&b>=3?'dead':''}"><span class="mk ${a>=3?'cl':''}">${markSvg(a)}</span><span class="f">${f===25?'Bull':f}</span><span class="mk ${b>=3?'cl':''}">${markSvg(b)}</span></div>`}).join('')}</section>`;
-  return `<div class="game"><div class="gbar"><button class="back" data-a="nav" data-v="home">← Hauptmenü</button><span class="lbl vlbl">${mTitle(m)}: ${mRules(m)}, ${mFmt(m)}</span><span class="sp"></span><button class="btn sm" data-a="vsum" data-v="${m.id}">Übersicht</button></div>
-    <div class="vboard ${x?'':'cr'}">${panel(0)}${center}${panel(1)}${padVs(m,pv)}</div></div>`}
+  else if(x){const last=pv.st.out.slice(-6).reverse();
+    center=`<section class="vst" aria-label="Letzte Aufnahmen">${head}<table class="vlog"><tbody>${last.map(r=>`<tr><td>${esc(pname(m.players[r.p]))}</td><td class="${r.bust?'bust':''}">${r.bust?'Bust':r.s}</td><td>${r.rest}</td></tr>`).join('')||'<tr><td>Noch keine Aufnahme in diesem Leg.</td></tr>'}</tbody></table></section>`}
+  else if(!many)center=`<section class="crt" aria-label="Cricket-Tafel">${head}${CR.map(f=>{const a=show[0].mk[f],b=show[1].mk[f];return `<div class="crr ${a>=3&&b>=3?'dead':''}"><span class="mk ${a>=3?'cl':''}">${markSvg(a)}</span><span class="f">${f===25?'Bull':f}</span><span class="mk ${b>=3?'cl':''}">${markSvg(b)}</span></div>`}).join('')}</section>`;
+  else center=`<section class="crt" aria-label="Cricket-Tafel">${head}<table class="crm"><thead><tr><th></th>${sidesOf(m).map(si=>`<th class="${psi===si?'cur':''}">${esc(sideName(m,si))}</th>`).join('')}</tr></thead><tbody>
+    ${CR.map(f=>`<tr class="${show.every(p=>p.mk[f]>=3)?'dead':''}"><th>${f===25?'Bull':f}</th>${show.map(p=>`<td class="${p.mk[f]>=3?'cl':''}">${markSvg(p.mk[f])}</td>`).join('')}</tr>`).join('')}
+    ${m.variant==='noscore'?'':`<tr class="pts"><th>Pkt</th>${show.map(p=>`<td>${p.pts}</td>`).join('')}</tr>`}</tbody></table></section>`;
+  const cols=many?`<div class="vcol pa">${sidesOf(m).filter(i=>i%2===0).map(si=>panel(si,'')).join('')}</div><div class="vcol pb">${sidesOf(m).filter(i=>i%2===1).map(si=>panel(si,'')).join('')}</div>`:panel(0,'pa')+panel(1,'pb');
+  return `<div class="game"><div class="gbar"><button class="back" data-a="nav" data-v="home">← Hauptmenü</button><span class="lbl vlbl">${mTitle(m)}, ${mForm(m)}: ${mRules(m)}, ${mFmt(m)}</span><span class="sp"></span><button class="btn sm" data-a="vsum" data-v="${m.id}">Übersicht</button></div>
+    <div class="vboard ${x?'':'cr'} ${many?'multi':''}">${cols}${center}${padVs(m,pv)}</div></div>`}
 
 function vVsSum(){
   const m=S.matches.find(z=>z.id===ui.vSumId);if(!m){ui.screen='versus';return vVersus()}
-  const x=m.mode!=='cricket',ms=mState(m),agg=[0,1].map(i=>vCalc(m.players[i],'all',[0,8.64e15],m.id));
-  const darts=agg[0].xd+agg[1].xd+agg[0].cd+agg[1].cd;
-  const prow=i=>{const a=agg[i];return `<tr><td>${esc(pname(m.players[i]))}${m.finished&&m.winner===i?' <span class="wtag">Sieger</span>':''}</td>${m.sets?`<td>${ms.sets[i]}</td>`:''}<td>${ms.tot[i]}</td>`+
-    (x?`<td>${a.xd?f1(a.xs/a.xd*3):'–'}</td><td>${a.f9d?f1(a.f9s/a.f9d*3):'–'}</td><td>${fi(a.s100)}</td><td>${fi(a.s140)}</td><td>${fi(a.s180)}</td><td>${a.xv?fi(a.hi):'–'}</td><td>${a.dad?fp(a.coN/a.dad):'–'}</td><td>${a.coN?fi(a.hf):'–'}</td><td>${fi(a.bl)}</td>`
+  const x=m.mode!=='cricket',ms=mState(m),agg=m.players.map(id=>vCalc(id,'all',[0,8.64e15],m.id));
+  const darts=agg.reduce((s,a)=>s+a.xd+a.cd,0);
+  const prow=i=>{const a=agg[i],si=sideOf(m,i);return `<tr><td>${esc(pname(m.players[i]))}${m.finished&&m.winner===si?' <span class="wtag">Sieger</span>':''}</td>${m.teams?`<td>Team ${si+1}</td>`:''}${m.sets?`<td>${ms.sets[si]}</td>`:''}<td>${ms.tot[si]}</td>`+
+    (x?`<td>${a.xd?f1(a.xs/a.xd*3):'–'}</td><td>${a.f9d?f1(a.f9s/a.f9d*3):'–'}</td><td>${fi(a.s100)}</td><td>${fi(a.s140)}</td><td>${fi(a.s180)}</td><td>${a.xv?fi(a.hi):'–'}</td><td>${fi(a.coN)}</td><td>${a.dad?fp(a.coN/a.dad):'–'}</td><td>${a.coN?fi(a.hf):'–'}</td>`
       :`<td>${a.cd?f2(a.marks/a.cd*3):'–'}</td><td>${fi(a.marks)}</td><td>${fi(a.cd)}</td><td>${fi(a.cbl)}</td>`)+'</tr>'};
-  const ph=`<tr><th>Spieler</th>${m.sets?'<th>Sätze</th>':''}<th>Legs</th>${x?'<th>AVG</th><th>First-9</th><th>100+</th><th>140+</th><th>180er</th><th>Höchste</th><th>Checkout-Quote</th><th>Höchstes Finish</th><th>Bestes Leg</th>':'<th>MPR</th><th>Marks</th><th>Darts</th><th>Bestes Leg</th>'}</tr>`;
-  let sn=1,ln=0,lw=[0,0];
+  const ph=`<tr><th>Spieler</th>${m.teams?'<th>Team</th>':''}${m.sets?'<th>Sätze</th>':''}<th>Legs</th>${x?'<th>AVG</th><th>First-9</th><th>100+</th><th>140+</th><th>180er</th><th>Höchste</th><th>Checkouts</th><th>Checkout-Quote</th><th>Höchstes Finish</th>':'<th>MPR</th><th>Marks</th><th>Darts</th><th>Bestes Leg</th>'}</tr>`;
+  let sn=1,ln=0,lw=Array(nSides(m)).fill(0);
   const legs=m.legs.filter(L=>L.visits.length).map((L,k)=>{const st=legRun(m,L);ln++;
     const lab=m.sets?`${sn}.${ln}`:String(k+1);
-    if(L.win!=null&&m.sets){lw[L.win]++;if(lw[L.win]>=need(m.legsBo)){sn++;ln=0;lw=[0,0]}}
-    const w=L.win,p=w!=null?st.P[w]:null,v=i=>{const q=st.P[i];return x?(q.darts?f1(q.score/q.darts*3):'–'):(q.darts?f2(q.marks/q.darts*3):'–')};
-    return `<tr><td>${lab}</td><td>${esc(pname(m.players[L.starter]))}</td><td>${w!=null?esc(pname(m.players[w])):'<span class="muted">läuft</span>'}</td><td>${p?fi(p.darts):'–'}</td><td>${p?(x?fi(p.co):fi(st.P[0].pts)+' : '+fi(st.P[1].pts)):'–'}</td><td>${v(0)}</td><td>${v(1)}</td></tr>`}).join('');
-  return `<div class="scr">${topbar(mTitle(m)+': '+esc(pname(m.players[0]))+' gegen '+esc(pname(m.players[1])),'versus')}<div class="body"><div class="wrap">
-    <div class="kv"><div><b>${mScore(m,ms)}</b><span>${m.sets?'Sätze':'Legs'}${m.finished?', Sieger '+esc(pname(m.players[m.winner])):', läuft noch'}</span></div><div><b>${fi(darts)}</b><span>Darts gesamt</span></div><div><b>${fhms(mDur(m))}</b><span>Spielzeit</span></div><div><b>${dstr(m.created)}</b><span>${mRules(m)}</span></div></div>
+    if(L.win!=null&&m.sets){lw[L.win]++;if(lw[L.win]>=need(m.legsBo)){sn++;ln=0;lw.fill(0)}}
+    const w=L.win,sp=w!=null?st.P[w]:null,lr=st.out[st.out.length-1];
+    return `<tr><td>${lab}</td><td>${esc(sideName(m,L.starter))}</td><td>${w!=null?esc(sideName(m,w)):'<span class="muted">läuft</span>'}</td><td>${sp?fi(sp.darts):'–'}</td><td>${sp?(x?fi(st.Q[lr.p].co)+(m.teams?' ('+esc(pname(m.players[lr.p]))+')':''):fi(sp.pts)):'–'}</td></tr>`}).join('');
+  const sc=m.sets?ms.sets:ms.tot;
+  return `<div class="scr">${topbar(mTitle(m)+', '+mForm(m),'versus')}<div class="body"><div class="wrap">
+    <div class="kv"><div><b>${m.finished?esc(sideName(m,m.winner)):'läuft'}</b><span>${m.finished?'Sieger':'Match noch nicht beendet'}</span></div><div><b>${fi(darts)}</b><span>Darts gesamt</span></div><div><b>${fhms(mDur(m))}</b><span>Spielzeit</span></div><div><b>${dstr(m.created)}</b><span>${mRules(m)}</span></div></div>
+    <div class="tblwrap" style="margin-bottom:1rem"><table class="st"><thead><tr><th>${m.teams?'Team':'Spieler'}</th><th>${m.sets?'Sätze':'Legs'}</th></tr></thead><tbody>${sidesOf(m).map(si=>`<tr><td>${esc(sideFull(m,si))}${m.teams?` <span class="muted small">(Team ${si+1})</span>`:''}</td><td>${sc[si]}</td></tr>`).join('')}</tbody></table></div>
     ${m.finished?'':`<button class="btn pri" data-a="openVs" data-v="${m.id}">Match fortsetzen</button>`}
-    <h2>Spieler</h2><div class="tblwrap"><table class="st"><thead>${ph}</thead><tbody>${prow(0)}${prow(1)}</tbody></table></div>
-    <h2>Legs</h2><div class="tblwrap"><table class="st"><thead><tr><th>Leg</th><th>Anwurf</th><th>Gewinner</th><th>Darts</th><th>${x?'Finish':'Punkte'}</th><th>${x?'AVG':'MPR'} ${esc(pname(m.players[0]))}</th><th>${x?'AVG':'MPR'} ${esc(pname(m.players[1]))}</th></tr></thead><tbody>${legs||'<tr><td colspan="7" class="muted">Noch kein Leg gespielt.</td></tr>'}</tbody></table></div>
-    <p class="muted small">${mRules(m)}, ${mFmt(m)}. „Darts“ zählt die Darts des Gewinners im Leg.</p>
+    <h2>Spieler</h2><div class="tblwrap"><table class="st"><thead>${ph}</thead><tbody>${m.players.map((_,i)=>prow(i)).join('')}</tbody></table></div>
+    <h2>Legs</h2><div class="tblwrap"><table class="st"><thead><tr><th>Leg</th><th>Anwurf</th><th>Gewinner</th><th>Darts</th><th>${x?'Finish':'Punkte'}</th></tr></thead><tbody>${legs||'<tr><td colspan="5" class="muted">Noch kein Leg gespielt.</td></tr>'}</tbody></table></div>
+    <p class="muted small">${mRules(m)}, ${mFmt(m)}. „Darts“ zählt die Darts des Gewinners${m.teams?' (ganzes Team)':''} im Leg.</p>
   </div></div></div>`}
 
+function vSc(mm,ms){const sc=mm.sets?ms.sets:ms.tot;return `<p class="vmsc">${sidesOf(mm).map(si=>`<span><b>${esc(sideName(mm,si))}</b> ${sc[si]}</span>`).join('')}${mm.sets?' <span class="muted">Sätze</span>':''}</p>`}
 function vModalHtml(m){const mm=vm();if(!mm)return '';
-  if(m.type==='vleg'){const L=mm.legs[m.leg],st=legRun(mm,L),w=L.win,p=st.P[w],ms=mState(mm),nx=curLeg(mm),n=esc(pname(mm.players[w]));
-    const setWon=mm.sets&&ms.legs[0]+ms.legs[1]===0;
-    const txt=mm.mode==='cricket'?`${n} gewinnt das Leg mit ${p.darts} Darts (${f2(p.marks/p.darts*3)} MPR).`:`${n} checkt ${p.co} aus und gewinnt das Leg mit ${p.darts} Darts.`;
-    const sc=mm.sets?`Sätze ${ms.sets[0]} : ${ms.sets[1]}${setWon?'':`, im laufenden Satz ${ms.legs[0]} : ${ms.legs[1]} Legs`}`:`Legs ${ms.tot[0]} : ${ms.tot[1]}`;
-    return `<h2>${setWon?'Satz':'Leg'} an ${n}</h2><p>${txt}${setWon?' Damit geht auch der Satz an '+n+'.':''}</p><p class="vmsc"><b>${esc(pname(mm.players[0]))}</b> ${sc} <b>${esc(pname(mm.players[1]))}</b></p><p class="muted small">Im nächsten Leg hat ${esc(pname(mm.players[nx.starter]))} den Anwurf.</p>
+  if(m.type==='vleg'){const L=mm.legs[m.leg],st=legRun(mm,L),w=L.win,p=st.P[w],lr=st.out[st.out.length-1],ms=mState(mm),nx=curLeg(mm),n=esc(sideName(mm,w)),th=esc(pname(mm.players[lr.p]));
+    const setWon=mm.sets&&ms.legs.every(v=>v===0);
+    const txt=mm.mode==='cricket'?`${n} gewinnt das Leg mit ${p.darts} Darts (${f2(p.marks/p.darts*3)} MPR).`
+      :mm.teams?`${th} checkt ${st.Q[lr.p].co} aus. ${n} gewinnt das Leg mit ${p.darts} Darts.`:`${n} checkt ${st.Q[lr.p].co} aus und gewinnt das Leg mit ${p.darts} Darts.`;
+    const run=mm.sets&&!setWon?`<p class="muted small">Im laufenden Satz: ${sidesOf(mm).map(si=>esc(sideName(mm,si))+' '+ms.legs[si]).join(', ')} Legs</p>`:'';
+    return `<h2>${setWon?'Satz':'Leg'} an ${n}</h2><p>${txt}${setWon?' Damit geht auch der Satz an '+n+'.':''}</p>${vSc(mm,ms)}${run}<p class="muted small">Im nächsten Leg hat ${esc(sideName(mm,nx.starter))} den Anwurf${mm.teams?`, es beginnt ${esc(pname(mm.players[cur(mm,nx)]))}`:''}.</p>
       <div class="acts"><button class="btn" data-a="last">Letzte Aufnahme korrigieren</button><button class="btn pri big" data-a="closeM">Nächstes Leg</button></div>`}
-  if(m.type==='vwin'){const ms=mState(mm),w=mm.winner,a=[0,1].map(i=>vCalc(mm.players[i],'all',[0,8.64e15],mm.id)),x=mm.mode!=='cricket';
+  if(m.type==='vwin'){const ms=mState(mm),w=mm.winner,x=mm.mode!=='cricket',a=mm.players.map(id=>vCalc(id,'all',[0,8.64e15],mm.id));
     const kz=i=>x?(a[i].xd?f1(a[i].xs/a[i].xd*3)+' AVG':'–'):(a[i].cd?f2(a[i].marks/a[i].cd*3)+' MPR':'–');
-    return `<h2>${esc(pname(mm.players[w]))} gewinnt das Match</h2><p class="vmsc"><b>${esc(pname(mm.players[0]))}</b> ${mScore(mm,ms)} <b>${esc(pname(mm.players[1]))}</b>${mm.sets?' Sätze':''}</p><p class="muted">${esc(pname(mm.players[0]))}: ${kz(0)}, ${esc(pname(mm.players[1]))}: ${kz(1)}</p>
+    return `<h2>${esc(sideName(mm,w))} gewinnt das Match</h2>${mm.teams?`<p>${esc(sideFull(mm,w))}</p>`:''}${vSc(mm,ms)}<p class="muted">${mm.players.map((id,i)=>`${esc(pname(id))}: ${kz(i)}`).join(', ')}</p>
       <div class="acts"><button class="btn" data-a="last">Letzte Aufnahme korrigieren</button><button class="btn" data-a="vsum" data-v="${mm.id}">Zur Übersicht</button><button class="btn pri" data-a="vRematch">Revanche</button></div>`}
   return ''}
 
 /* ---------- Versus: Demodaten ---------- */
-function simVsDart(m,P,pi,sk){const q=Math.random();
-  if(m.mode==='cricket'){const me=P[pi],op=P[1-pi];let f=CR.find(z=>me.mk[z]<3);if(f==null)f=CR.find(z=>op.mk[z]<3)||20;
+function simVsDart(m,P,si,sk){const q=Math.random();
+  if(m.mode==='cricket'){const me=P[si];let f=CR.find(z=>me.mk[z]<3);if(f==null)f=CR.find(z=>P.some((o,j)=>j!==si&&o.mk[z]<3))||20;
     if(f===25)return q<sk*.9?[25,2]:q<.42?[25,1]:[0,1];return q<.06+sk?[f,3]:q<.6?[f,1]:q<.68?[f,2]:[0,1]}
-  const p=P[pi],r=p.rest;if(!p.inn)return simDart(sk,false);
+  const p=P[si],r=p.rest;if(!p.inn)return simDart(sk,false);
   if(one(m,r)){const t=r===50?25:r/2;if(q<.12+sk*1.2)return [t,2];if(q<.62)return [t,1];return [0,1]}
   if(r>60)return simDart(sk,true);
   const tg=r>40?(r-32<=20?r-32:r-40<=20?r-40:20):(r%2?1:2);return q<.85?[Math.min(20,Math.max(1,tg)),1]:[0,1]}
-function simMatch(c,players,sk,t0,lim){const m=vCreate(c,players,0);m.created=t0;let t=t0,g=0;
-  while(!m.finished&&g++<(lim||4000)){const L=curLeg(m),pi=cur(m,L),st=legRun(m,L),d=[];let P=clone(st.P);
-    for(let j=0;j<3;j++){d.push(simVsDart(m,P,pi,sk[players[pi]]));P=clone(st.P);if(step(m,P,pi,d).end)break}
-    if(d.length<3&&!step(m,clone(st.P),pi,d).end)while(d.length<3)d.push([0,1]);
+function simMatch(c,players,sk,t0,lim,teams){const m=vCreate(c,players,0,teams);m.created=t0;let t=t0,g=0;
+  while(!m.finished&&g++<(lim||6000)){const L=curLeg(m),pi=cur(m,L),si=sideOf(m,pi),st=legRun(m,L),d=[];let P=clone(st.P);
+    for(let j=0;j<3;j++){d.push(simVsDart(m,P,si,sk[players[pi]]));P=clone(st.P);if(step(m,P,clone(st.Q),pi,d).end)break}
+    if(d.length<3&&!step(m,clone(st.P),clone(st.Q),pi,d).end)while(d.length<3)d.push([0,1]);
     vApply(m,d,t,true);t+=18000+Math.random()*16000;if(L.win!=null)t+=60000}
   return m}
 function makeVsDemo(ids,sk){const cf=[{mode:'501',in:'straight',out:'double',variant:'standard',legs:5,sets:0},{mode:'301',in:'double',out:'double',variant:'standard',legs:3,sets:0},{mode:'cricket',in:'straight',out:'double',variant:'standard',legs:3,sets:0},{mode:'501',in:'straight',out:'double',variant:'standard',legs:3,sets:3}];
   for(let i=0;i<7;i++){const c=cf[i%cf.length];S.matches.push(simMatch(c,[ids[i%ids.length],ids[(i+2)%ids.length]],sk,Date.now()-(24-i*3)*864e5-3*36e5))}
+  S.matches.push(simMatch(cf[0],[ids[0],ids[1],ids[2],ids[3]],sk,Date.now()-2*864e5,null,[[0,1],[2,3]]));
+  S.matches.push(simMatch(cf[2],[ids[4],ids[5],ids[6]],sk,Date.now()-864e5));
   S.matches.push(simMatch(cf[0],[ids[0],ids[1]],sk,Date.now()-12*60000,16))}
 
 /* ---------- Dartscheibe als Logo ---------- */
@@ -667,7 +744,7 @@ function vHome(){
   const run=S.games.filter(g=>!g.finished).sort((a,b)=>lastT(b)-lastT(a))[0];
   const rc=run?`<button class="runcard" data-a="openGame" data-v="${run.id}"><span>Laufende Challenge ${fi(run.target)}</span><b>${fi(Math.max(0,run.target-gTot(run)))}</b><span>Punkte übrig – weiterspielen</span></button>`:'';
   const vr=S.matches.filter(m=>!m.finished).sort((a,b)=>mLast(b)-mLast(a))[0];
-  const vc=vr?`<button class="runcard" data-a="openVs" data-v="${vr.id}"><span>Laufendes Match ${mTitle(vr)}${vr.sets?', Sätze':''}</span><b>${mScore(vr,mState(vr))}</b><span>${esc(pname(vr.players[0]))} gegen ${esc(pname(vr.players[1]))} – weiterspielen</span></button>`:'';
+  const vc=vr?`<button class="runcard" data-a="openVs" data-v="${vr.id}"><span>Laufendes Match ${mTitle(vr)}${vr.sets?', Sätze':''}</span><b>${mScore(vr,mState(vr))}</b><span>${nSides(vr)===2?esc(sideFull(vr,0))+' gegen '+esc(sideFull(vr,1)):nSides(vr)+' Spieler'} – weiterspielen</span></button>`:'';
   return `<div class="scr"><div class="body"><div class="home">
     <div class="brand">${boardSvg()}<h1>X01k-<br>Challenge</h1><p class="muted">Alle zusammen gegen die große Zahl.</p></div>
     <nav class="menu">${rc}${vc}
@@ -990,15 +1067,24 @@ const A={
   statVMode(v){ui.statVMode=v;render()},
   openVs(id){ui.modal=null;ui.vId=id;clearEd();ui.screen='vgame';go()},
   vsum(id){ui.modal=null;ui.vSumId=id;ui.screen='vsum';go()},
-  newVs(){ui.vNew={...S.settings.vs,sel:[]};ui.screen='vnew';go()},
-  vnMode(v){const n=ui.vNew;n.mode=v;if(v==='301')n.in='double';if(v==='501')n.in='straight';render()},
+  newVs(){ui.vNew={...S.settings.vs,sel:[],tm:[[],[]],first:0};if(ui.vNew.mode==='cricket')ui.vNew.form='single';ui.screen='vnew';go()},
+  vnMode(v){const n=ui.vNew;n.mode=v;if(v==='301')n.in='double';if(v==='501')n.in='straight';if(v==='cricket'&&n.form==='teams'){n.form='single';n.first=0;toast('Cricket wird ohne Teams gespielt.')}render()},
+  vnForm(v){const n=ui.vNew;if(n.mode==='cricket'&&v==='teams')return;n.form=v;n.first=0;render()},
+  vnFirst(v){ui.vNew.first=+v;render()},
   vnIn(v){ui.vNew.in=v;render()},vnOut(v){ui.vNew.out=v;render()},vnVar(v){ui.vNew.variant=v;render()},
   vnSets(v){ui.vNew.sets=+v;render()},vnLegs(v){ui.vNew.legs=+v;render()},
-  vnP(id){const s=ui.vNew.sel,i=s.indexOf(id);if(i>=0)s.splice(i,1);else{if(s.length>=2){toast('Ein Match hat genau zwei Spieler. Zuerst einen abwählen.');return}s.push(id)}render()},
-  vnAdd(){const p=addPlayer(document.getElementById('vnname').value);if(p){if(ui.vNew.sel.length<2)ui.vNew.sel.push(p.id);render();document.getElementById('vnname').focus()}},
-  vnSwap(){ui.vNew.sel.reverse();render()},
-  vnStart(){const n=ui.vNew;if(n.sel.length!==2)return;const {sel,...c}=n;S.settings.vs=c;const m=vCreate(c,sel,0);S.matches.push(m);save();A.openVs(m.id)},
-  vRematch(){const o=vm();const m=vCreate({mode:o.mode,in:o.in,out:o.out,variant:o.variant,legs:o.legsBo,sets:o.sets},o.players,1-o.first);S.matches.push(m);save();A.openVs(m.id);toast(`Revanche: ${pname(m.players[m.first])} hat den Anwurf.`)},
+  vnP(id){const n=ui.vNew;
+    if(n.form==='teams'){const [a,b]=n.tm;if(a.includes(id)){a.splice(a.indexOf(id),1);if(b.length>=4){toast('Team 2 ist voll (4 Spieler).');}else b.push(id)}
+      else if(b.includes(id))b.splice(b.indexOf(id),1);
+      else{if(a.length<4)a.push(id);else if(b.length<4)b.push(id);else{toast('Beide Teams sind voll (je 4 Spieler).');return}}render();return}
+    const s=n.sel,i=s.indexOf(id);if(i>=0){s.splice(i,1);if(n.first>=s.length)n.first=0}else{if(s.length>=8){toast('Maximal 8 Spieler pro Match.');return}s.push(id)}render()},
+  vnAdd(){const p=addPlayer(document.getElementById('vnname').value);if(p){const n=ui.vNew;
+    if(n.form==='teams'){const t=n.tm[0].length<=n.tm[1].length?n.tm[0]:n.tm[1];if(t.length<4)t.push(p.id)}else if(n.sel.length<8)n.sel.push(p.id);
+    render();document.getElementById('vnname').focus()}},
+  vnStart(){const n=ui.vNew;if(!vnOk(n))return;const {sel,tm,first,...c}=n;S.settings.vs=c;
+    const m=c.form==='teams'?vCreate(c,[...tm[0],...tm[1]],first,[tm[0].map((_,i)=>i),tm[1].map((_,i)=>tm[0].length+i)]):vCreate(c,sel,first);
+    S.matches.push(m);save();A.openVs(m.id)},
+  vRematch(){const o=vm();const m=vCreate({mode:o.mode,in:o.in,out:o.out,variant:o.variant,legs:o.legsBo,sets:o.sets},o.players,(o.first+1)%nSides(o),o.teams);S.matches.push(m);save();A.openVs(m.id);toast(`Revanche: ${sideName(m,m.first)} hat den Anwurf.`)},
   delVs(id){confirmM('Match löschen?','Alle Aufnahmen dieses Matches gehen verloren, auch in den Statistiken.','Löschen',()=>{S.matches=S.matches.filter(m=>m.id!==id);save()})},
   setIn(v){S.settings.inputMode=v;clearEd();save();render()},
   setTheme(v){S.settings.theme=v;applyTheme();save();render()},
