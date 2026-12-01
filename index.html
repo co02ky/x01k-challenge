@@ -643,13 +643,14 @@ function vVsGame(){
   const panel=(si,cls)=>{const p=show[si],c=psi===si,won=fin&&m.winner===si;let rows;
     if(m.teams)rows=[...sideMem(m,si).map(i=>[`${i===pi?'› ':''}${esc(pname(m.players[i]))}`,avgM(i),i===pi?'cm':'']),['Darts im Leg',fi(p.darts)],['Letzte',p.last==null?'–':p.last]];
     else{const q=Q[si],a=agg[si];
-      rows=many?(x?[['AVG Leg',q.darts?f1(q.score/q.darts*3):'–'],['Letzte',q.last==null?'–':q.last]]:[['MPR Leg',q.darts?f2(q.marks/q.darts*3):'–'],['Letzte',q.last==null?'–':q.last+' Marks']])
-      :x?[['AVG Match',avgM(si)],['AVG Leg',q.darts?f1(q.score/q.darts*3):'–'],['First-9-AVG',a.f9d?f1(a.f9s/a.f9d*3):'–'],['Darts im Leg',fi(q.darts)],['Letzte',q.last==null?'–':q.last],['Checkout',a.dad?fp(a.coN/a.dad):'–']]
+      const coT=a.dad?`${fp(a.coN/a.dad)} (${a.coN}/${a.dad})`:'–';
+      rows=many?(x?(n<=4?[['AVG Match',avgM(si)],['AVG Leg',q.darts?f1(q.score/q.darts*3):'–'],['First-9-AVG',a.f9d?f1(a.f9s/a.f9d*3):'–'],['Letzte',q.last==null?'–':q.last],['180er',fi(a.s180)],['Checkout',coT]]:[['AVG Match',avgM(si)],['AVG Leg',q.darts?f1(q.score/q.darts*3):'–'],['Letzte',q.last==null?'–':q.last]]):[['MPR Leg',q.darts?f2(q.marks/q.darts*3):'–'],['Letzte',q.last==null?'–':q.last+' Marks']])
+      :x?[['AVG Match',avgM(si)],['AVG Leg',q.darts?f1(q.score/q.darts*3):'–'],['First-9-AVG',a.f9d?f1(a.f9s/a.f9d*3):'–'],['Darts im Leg',fi(q.darts)],['Letzte',q.last==null?'–':q.last],['Höchste',a.xv?fi(a.hi):'–'],['100+',fi(a.s100)],['140+',fi(a.s140)],['180er',fi(a.s180)],['Checkout',coT],['Höchstes Finish',a.coN?fi(a.hf):'–'],['Bestes Leg',a.bl!=null?fi(a.bl)+' Darts':'–']]
         :[['MPR Match',avgM(si)],['MPR Leg',q.darts?f2(q.marks/q.darts*3):'–'],['Darts im Leg',fi(q.darts)],['Letzte',q.last==null?'–':q.last+' Marks']]}
     const lg=m.sets?ms.legs[si]:ms.tot[si];
     return `<article class="vp ${cls} ${many?'sm':''} ${c?'cur':''}"><header><span class="vn">${c?'› ':''}${esc(sideName(m,si))}</span>${c?'<span class="dran">ist dran</span>':''}${won?'<span class="dran">gewinnt</span>':''}${L.starter===si&&!fin?'<span class="anw" title="Anwurf in diesem Leg">Anwurf</span>':''}${x&&!p.inn?'<span class="tag">Double-In offen</span>':''}</header>
       <div class="vbig">${x?p.rest:p.pts}</div><div class="vbl">${x?'Rest':'Punkte'}</div>
-      <div class="vlg">${m.sets?`<span><b>${ms.sets[si]}</b> ${ms.sets[si]===1?'Satz':'Sätze'}</span>`:''}<span><b>${lg}</b> ${lg===1?'Leg':'Legs'}</span></div>
+      ${m.sets||m.legsBo>1?`<div class="vlg">${m.sets?`<span><b>${ms.sets[si]}</b> ${ms.sets[si]===1?'Satz':'Sätze'}</span>`:''}${m.legsBo>1?`<span><b>${lg}</b> ${lg===1?'Leg':'Legs'}</span>`:''}</div>`:''}
       ${m.teams?'<div class="vmh">AVG im Match</div>':''}<dl>${rows.map(([l,v,c2])=>`<dt class="${c2||''}">${l}</dt><dd class="${c2||''}">${v}</dd>`).join('')}</dl></article>`};
   const legLab=fin?'Match beendet':(m.sets?`Satz ${ms.setNo}, Leg ${ms.legNo}`:`Leg ${ms.legNo}`);
   const head=`<div class="vsth"><b>${legLab}</b><span>${mFmt(m)}</span></div>`;
@@ -730,6 +731,13 @@ function makeVsDemo(ids,sk){const cf=[{mode:'501',in:'straight',out:'double',var
   S.matches.push(simMatch(cf[0],[ids[0],ids[1]],sk,Date.now()-12*60000,16))}
 
 /* ---------- Dartscheibe als Logo ---------- */
+/* Logo wie das App-Icon: grüner Kreis, Scheibe mit schmalerem Zahlenring, Schriftzug X01k */
+function logoSvg(){const C=100,ord=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],inner=88*.78,outer=inner+(99-inner)*.6,f=99/outer,K=.78*f,NR=(inner+outer)/2*f;let p='',t='';
+  const pt=(r,a)=>(C+Math.cos(a)*r).toFixed(2)+' '+(C+Math.sin(a)*r).toFixed(2);
+  const arc=(r0,r1,a0,a1,c)=>{r0*=K;r1*=K;return `<path fill="${c}" d="M${pt(r1,a0)}A${r1} ${r1} 0 0 1 ${pt(r1,a1)}L${pt(r0,a1)}A${r0} ${r0} 0 0 0 ${pt(r0,a0)}Z"/>`};
+  ord.forEach((n,i)=>{const a0=(i*18-99)*Math.PI/180,a1=a0+Math.PI/10,ev=i%2===0,am=a0+Math.PI/20;t+=`<text x="${(C+Math.cos(am)*NR).toFixed(1)}" y="${(C+Math.sin(am)*NR).toFixed(1)}">${n}</text>`;
+    p+=arc(12,47,a0,a1,ev?'#1b1b1a':'#e9dab2')+arc(47,52,a0,a1,ev?'#c8302f':'#1f8a4c')+arc(52,80,a0,a1,ev?'#1b1b1a':'#e9dab2')+arc(80,88,a0,a1,ev?'#c8302f':'#1f8a4c')});
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="X01k-Logo"><circle cx="100" cy="100" r="100" fill="#123d25"/><g transform="translate(100 100) scale(.78125) translate(-100 -100)"><circle cx="100" cy="100" r="99" fill="#1b1b1a"/>${p}<circle cx="100" cy="100" r="${12*K}" fill="#1f8a4c"/><circle cx="100" cy="100" r="${5*K}" fill="#c8302f"/><g fill="#f1ebd8" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="600" font-size="${(15*f).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${t}</g><text x="100" y="101" text-anchor="middle" dominant-baseline="central" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="58" letter-spacing="-1" fill="#f6f1e2" stroke="#123d25" stroke-width="9" stroke-linejoin="round" paint-order="stroke">X01k</text></g></svg>`}
 function boardSvg(){const C=100,K=.78,ord=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];let p='',t='';
   const pt=(r,a)=>(C+Math.cos(a)*r).toFixed(2)+' '+(C+Math.sin(a)*r).toFixed(2);
   const arc=(r0,r1,a0,a1,f)=>{r0*=K;r1*=K;return `<path fill="${f}" d="M${pt(r1,a0)}A${r1} ${r1} 0 0 1 ${pt(r1,a1)}L${pt(r0,a1)}A${r0} ${r0} 0 0 0 ${pt(r0,a0)}Z"/>`};
@@ -746,7 +754,7 @@ function vHome(){
   const vr=S.matches.filter(m=>!m.finished).sort((a,b)=>mLast(b)-mLast(a))[0];
   const vc=vr?`<button class="runcard" data-a="openVs" data-v="${vr.id}"><span>Laufendes Match ${mTitle(vr)}${vr.sets?', Sätze':''}</span><b>${mScore(vr,mState(vr))}</b><span>${nSides(vr)===2?esc(sideFull(vr,0))+' gegen '+esc(sideFull(vr,1)):nSides(vr)+' Spieler'} – weiterspielen</span></button>`:'';
   return `<div class="scr"><div class="body"><div class="home">
-    <div class="brand">${boardSvg()}<h1>X01k-<br>Challenge</h1><p class="muted">Alle zusammen gegen die große Zahl.</p></div>
+    <div class="brand">${logoSvg()}<h1>X01k-<br>Challenge</h1><p class="muted">Alle zusammen gegen die große Zahl.</p></div>
     <nav class="menu">${rc}${vc}
       <button class="mi" data-a="nav" data-v="games"><b>Challenge</b><span>Alle gegen die große Zahl: neue Challenge starten, laufende fortsetzen, abgeschlossene ansehen</span></button>
       <button class="mi" data-a="nav" data-v="versus"><b>Versus</b><span>1 gegen 1: 301, 501 oder Cricket über Legs und Sätze</span></button>
@@ -1068,7 +1076,7 @@ const A={
   openVs(id){ui.modal=null;ui.vId=id;clearEd();ui.screen='vgame';go()},
   vsum(id){ui.modal=null;ui.vSumId=id;ui.screen='vsum';go()},
   newVs(){ui.vNew={...S.settings.vs,sel:[],tm:[[],[]],first:0};if(ui.vNew.mode==='cricket')ui.vNew.form='single';ui.screen='vnew';go()},
-  vnMode(v){const n=ui.vNew;n.mode=v;if(v==='301')n.in='double';if(v==='501')n.in='straight';if(v==='cricket'&&n.form==='teams'){n.form='single';n.first=0;toast('Cricket wird ohne Teams gespielt.')}render()},
+  vnMode(v){const n=ui.vNew;n.mode=v;if(v==='301'||v==='501')n.in='straight';if(v==='cricket'&&n.form==='teams'){n.form='single';n.first=0;toast('Cricket wird ohne Teams gespielt.')}render()},
   vnForm(v){const n=ui.vNew;if(n.mode==='cricket'&&v==='teams')return;n.form=v;n.first=0;render()},
   vnFirst(v){ui.vNew.first=+v;render()},
   vnIn(v){ui.vNew.in=v;render()},vnOut(v){ui.vNew.out=v;render()},vnVar(v){ui.vNew.variant=v;render()},
