@@ -134,7 +134,7 @@ textarea{width:100%;min-height:11rem;font:.8rem/1.35 ui-monospace,Consolas,monos
 .tile dt{color:var(--muted);font-family:var(--cond);font-weight:500;font-size:var(--tf);display:flex;align-items:center}
 .tile dd{font-family:var(--cond);font-weight:600;font-size:var(--tf);text-align:right;font-variant-numeric:tabular-nums}
 .hint{padding:1rem;border:2px dashed var(--line);border-radius:8px;color:var(--muted);align-self:start}
-.status{grid-area:st;background:var(--status-bg);color:var(--status-ink);border-radius:8px;padding:.8rem 1rem .9rem;display:flex;flex-direction:column;gap:.6rem;min-height:20rem}
+.status{grid-area:st;background:var(--status-bg);color:var(--status-ink);border-radius:8px;padding:.8rem 1rem .9rem;display:flex;flex-direction:column;gap:.6rem;min-height:min(20rem,36vh)}
 .scored{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;flex:1}
 .scored .big{font-family:var(--cond);font-weight:700;font-size:clamp(5.4rem,12vw,9.6rem);line-height:.9;font-variant-numeric:tabular-nums}
 .scored .of{color:var(--status-muted);font-size:1.65rem;text-align:center}
@@ -145,7 +145,7 @@ textarea{width:100%;min-height:11rem;font:.8rem/1.35 ui-monospace,Consolas,monos
 .trio div+div{border-left:1px solid rgba(255,255,255,.2)}
 .trio b{display:block;font-family:var(--cond);font-weight:600;font-size:calc(var(--kfs)*1.5);line-height:1.05;font-variant-numeric:tabular-nums}
 .trio span{font-family:var(--cond);font-weight:500;font-size:calc(var(--kfs)*1.5);line-height:1.05;color:var(--status-muted);white-space:nowrap}
-.pad{grid-area:pd;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:minmax(4.4rem,1.5fr) repeat(5,minmax(2.9rem,1fr));gap:4px;background:var(--line);border:4px solid var(--line);border-radius:8px;min-height:0}
+.pad{grid-area:pd;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:minmax(min(4.4rem,9vh),1.5fr) repeat(5,minmax(min(2.9rem,6vh),1fr));gap:4px;background:var(--line);border:4px solid var(--line);border-radius:8px;min-height:0}
 .k{border:0;background:var(--key);font-family:var(--cond);font-weight:600;font-size:var(--kfs);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1;font-variant-numeric:tabular-nums}
 .k:active{filter:brightness(.9)}
 .k.dbl{color:var(--red)} .k.dbl.armed{background:var(--red);color:#fff}
@@ -167,26 +167,40 @@ textarea{width:100%;min-height:11rem;font:.8rem/1.35 ui-monospace,Consolas,monos
 .tot{font-family:var(--cond);font-weight:700;font-size:clamp(1.8rem,3.5vw,2.4rem);line-height:1}
 /* Schmale Bildschirme: Spielerleiste in eigene Zeile, damit alle Namen sichtbar bleiben */
 @media (max-width:600px),(orientation:portrait) and (max-width:900px){.gbar{flex-wrap:wrap}.gbar .chips{order:5;flex-basis:100%}}
-/* Flache Bildschirme (Handy quer): Statusfeld kompakter */
-@media (max-height:560px){.status{min-height:auto}.scored .big{font-size:4.2rem}}
-@media (max-width:820px),(orientation:portrait),(max-height:560px){
-  .board{grid-template-columns:1fr 1fr;grid-template-rows:auto;grid-template-areas:"st st" "sl sr" "pd pd"}
+/* Spielansicht scrollt nie. Hochkant: Status, Kacheln, Tastatur untereinander. Was nicht passt, kürzt fitTiles()/fitVs(). */
+.board,.vboard{overflow:hidden}
+@media (orientation:portrait){
+  .board{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"st st" "sl sr" "pd pd"}
   .board.few{grid-template-areas:"st st" "sl sr" "pd pd"}
-  .side{grid-template-rows:none;align-content:start}
-  .side,.tslot{min-height:auto}
-  .tslot{contain:none;overflow:visible}
-  .tile{height:auto}
-  .pad{grid-template-rows:5rem repeat(5,3.4rem)}
+  .status{min-height:0;padding:.6rem .9rem .7rem;gap:.45rem}
+  .scored .big{font-size:clamp(3.2rem,7.5vh,9.6rem)}
+  .scored .of{font-size:clamp(1rem,2.2vh,1.65rem)}
+  .pad{grid-template-rows:clamp(3.6rem,9vh,6rem) repeat(5,clamp(2.8rem,6.2vh,4.6rem))}
 }
-/* Hochformat auf Tablets und großen Bildschirmen: ohne Scrollen, Kacheln werden wie im Querformat in ihren Platz eingepasst */
-@media (orientation:portrait) and (min-width:600px) and (min-height:900px){
-  .board{grid-template-rows:auto minmax(0,1fr) auto}
-  .side{grid-template-rows:repeat(var(--rows,2),minmax(0,1fr));align-content:stretch}
-  .side,.tslot{min-height:0}
-  .tslot{contain:size;overflow:hidden}
-  .tile{height:100%}
-  .status{min-height:0}
+/* Flache Bildschirme (Handy quer): Status und Tastatur kompakter */
+@media (orientation:landscape) and (max-height:560px){
+  .status{min-height:0;padding:.4rem .8rem .5rem;gap:.3rem}
+  .scored{gap:.1rem}.scored .big{font-size:2.8rem}.scored .of{font-size:1rem}
+  .trio b,.trio span{font-size:1.15rem}
+  .pad{grid-template-rows:minmax(3.2rem,1.3fr) repeat(5,minmax(2.5rem,1fr))}
+  .status{flex-direction:row;align-items:center;gap:1rem}
+  .scored{flex:none}.scored .of,.status .bar{display:none}
+  .trio{flex:1}.trio span{font-size:1rem}
+  .disp{gap:.15rem}.disp .who{font-size:1.1rem}.slots{font-size:1.35rem}
 }
+/* Kleine Handys hochkant: Kopfleiste, Status und Cricket-Tafel verdichten */
+@media (max-width:600px){.gbar .lbl:not(.vlbl){display:none}}
+@media (orientation:portrait) and (max-height:760px){
+  .status{flex-direction:row;align-items:center;gap:.8rem;padding:.45rem .8rem}
+  .scored{flex:none}.scored .of,.status .bar{display:none}.scored .big{font-size:2.6rem}
+  .trio{flex:1}.trio b,.trio span{font-size:1.1rem}
+  .crr{min-height:1.7rem}.crr .mk svg{width:1.4rem;height:1.4rem}
+  .crm td svg{width:1.15rem;height:1.15rem}.crm tbody th{font-size:1.05rem}.vsth{margin-bottom:.1rem}
+}
+/* Notfall bei sehr wenig Platz: Kachelkopf und Punktzahl verdichten */
+.tile.tight header{padding:.1rem .5rem;font-size:calc(var(--kfs)*.75)}
+.vp.tight header{padding:.15rem .5rem;font-size:1rem}
+.vp.tight .vbig{font-size:2rem;padding:.1rem 0 0}
 
 /* Stats */
 .split{display:grid;grid-template-columns:16.875rem minmax(0,1fr);gap:1.5rem;align-items:start}
@@ -232,7 +246,7 @@ h3.lab{font-size:1rem;margin:.9rem 0 .4rem}
 .vlbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:1rem}
 .vboard{flex:1;min-height:0;overflow:auto;display:grid;gap:.6rem;padding:.6rem;
   grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"pa st pb" "pa pd pb"}
-.vp{min-width:0;min-height:0;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column}
+.vp{min-width:0;min-height:0;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column}
 .vp.pa{grid-area:pa}.vp.pb{grid-area:pb}
 .vp header{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.35rem .7rem;background:var(--surface2);font-family:var(--cond);font-weight:600;font-size:var(--kfs)}
 .vp header .vn{margin-right:auto}
@@ -269,7 +283,7 @@ h3.lab{font-size:1rem;margin:.9rem 0 .4rem}
 .chalk{width:100%;border-collapse:collapse;font-family:var(--cond);font-variant-numeric:tabular-nums;table-layout:fixed}
 .chalk th{font-weight:600;font-size:1.1rem;color:var(--status-muted);padding:.1rem .3rem;border-bottom:1px solid rgba(255,255,255,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chalk td{text-align:center;font-size:1.4rem;font-weight:600;padding:0 .3rem;line-height:1.15}
-.vboard .k.lastk small{white-space:nowrap;font-size:calc(var(--kfs)*.72)}
+.k.lastk small{white-space:nowrap;font-size:calc(var(--kfs)*.72)}
 .chalk td:nth-child(2),.chalk td:nth-child(5){color:var(--status-muted);font-weight:500}
 .chalk td.dc{font-size:1rem;color:var(--status-muted);width:3rem}
 .chalk td.bust{color:#ffb4ad}
@@ -288,25 +302,31 @@ h3.lab{font-size:1rem;margin:.9rem 0 .4rem}
 .pad .s2{grid-column:span 2}.pad .s3{grid-column:span 3}
 .vmsc{font-family:var(--cond);font-size:1.6rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:baseline}
 .wtag{font-size:.72rem;font-weight:600;padding:.1rem .45rem;border-radius:4px;background:var(--green-soft);color:var(--green)}
-@media (max-width:820px),(orientation:portrait),(max-height:560px){
-  .vboard .vp,.vboard .vcol{min-height:auto;overflow:visible}
-  .vboard{grid-template-columns:1fr 1fr;grid-template-rows:auto;grid-template-areas:"st st" "pa pb" "pd pd"}
-  .vbig{font-size:3.6rem}
-  .vboard .pad{grid-template-rows:5rem repeat(5,3.4rem)}
-  .vboard .pad.crp{grid-template-rows:5rem repeat(3,3.6rem)}
-  .vboard.xo{grid-template-rows:auto;grid-template-areas:"pa pb" "pd pd"}
-  .vboard.xo .pad{grid-template-rows:5.5rem repeat(5,4.4rem)}
+@media (orientation:portrait){
+  .vboard{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"st st" "pa pb" "pd pd"}
+  .vbig{font-size:clamp(2.6rem,6vh,5rem)}
+  .vboard .pad{grid-template-rows:clamp(3.6rem,9vh,6rem) repeat(5,clamp(2.8rem,6.2vh,4.6rem))}
+  .vboard .pad.crp{grid-template-rows:clamp(3.6rem,9vh,6rem) repeat(3,clamp(2.8rem,6.2vh,4.6rem))}
+  .vboard.xo{grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"pa pb" "pd pd"}
+  .vboard.xo .pad{grid-template-rows:clamp(4rem,10vh,6.5rem) repeat(5,clamp(3.2rem,7vh,5.2rem))}
 }
-/* X01-Versus hochkant auf Tablets: Tastatur füllt den Rest des Bildschirms */
-@media (orientation:portrait) and (min-width:600px) and (min-height:900px){
-  .vboard.xo{grid-template-rows:auto minmax(0,1fr)}
-  .vboard.xo .pad{grid-template-rows:minmax(5.5rem,1.25fr) repeat(5,minmax(4.4rem,1fr))}
+@media (orientation:landscape) and (max-height:560px){
+  .vbig{font-size:3rem;padding-top:.3rem}
+  .vboard .pad.crp{grid-template-rows:minmax(3rem,1.2fr) repeat(3,minmax(2.5rem,1fr))}
+  .vboard.xo .pad{grid-template-rows:minmax(3.4rem,1.25fr) repeat(5,minmax(2.6rem,1fr))}
+  .crr{min-height:0}.crr .f{font-size:1.15rem}.crr .mk svg{width:1.3rem;height:1.3rem}
+  .vsth{font-size:1rem;margin-bottom:.1rem}.vsth b{font-size:1.1rem}
+  /* Cricket quer auf flachen Bildschirmen: Spieler links, Tafel in der Mitte, Tastatur rechts – alle über die volle Höhe */
+  .vboard.cr{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.35fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pa st pd" "pb st pd"}
+  .vboard.cr .pad.crp{grid-template-rows:minmax(0,1.2fr) repeat(3,minmax(0,1fr))}
+  .crt .crr{flex:1}
+  .crm{height:100%}.crm td svg{width:1.2rem;height:1.2rem}.crm tbody th,.crm tr.pts td,.crm tr.pts th{font-size:1rem}
 }
 
 /* Versus: mehrere Spieler und Teams */
-.vboard.multi .vcol{min-width:0;min-height:0;display:flex;flex-direction:column;gap:.6rem;overflow:auto}
+.vboard.multi .vcol{min-width:0;min-height:0;display:flex;flex-direction:column;gap:.6rem;overflow:hidden}
 .vcol.pa{grid-area:pa}.vcol.pb{grid-area:pb}
-.vp.sm{flex:1 1 0;min-height:7.5rem}
+.vp.sm{flex:1 1 0;min-height:0}
 .vp.sm .vbig{font-size:clamp(2.4rem,4.4vw,3.6rem);padding-top:.25rem}
 .vp.sm .vbl{display:none}
 .vp.sm .vlg{padding:.1rem .5rem .3rem;font-size:1rem}.vp.sm .vlg b{font-size:1.35rem}
@@ -1019,7 +1039,7 @@ function vSettings(){
       <h3>Bildschirm während der Challenge wach halten</h3>${radio('wk','idle',s.wake,'bis 5 Minuten nach der letzten Eingabe (akkuschonend)','setWake')}${radio('wk','always',s.wake,'immer','setWake')}${radio('wk','off',s.wake,'nie (es gilt der Bildschirm-Timeout von Android)','setWake')}</section>
     <section class="set"><h2>Spielerkacheln in der Spielansicht</h2>
       <h3>Kennzahlen in den Kacheln (${s.tiles.length} gewählt)</h3><div class="checks">${checks('tiles')}</div>
-      <p class="muted small">Die Auswahl gilt für alle Kacheln, egal wie viele Spieler aktiv sind. Passt der Inhalt nicht in eine Kachel, wird er im Spiel automatisch verkleinert.</p>
+      <p class="muted small">Die Auswahl gilt für alle Kacheln, egal wie viele Spieler aktiv sind. Passt der Inhalt nicht in eine Kachel, wird er im Spiel etwas verkleinert und wenn nötig von unten gekürzt, damit nichts gescrollt werden muss. Alle Werte zeigt ein Tipp auf den Spielernamen.</p>
       <div class="btns"><button class="btn sm" data-a="resetTiles">Voreinstellung wiederherstellen</button></div></section>
     <section class="set"><h2>Daten</h2>
       <p class="muted small" style="margin-top:0">Alle Daten liegen nur auf diesem Gerät. Eine Sicherung schützt vor Verlust beim Zurücksetzen oder Gerätewechsel.</p>
@@ -1063,13 +1083,21 @@ function vModal(){const m=ui.modal;if(!m)return '';let h='';
 const $app=document.getElementById('app');let lastScr=null;const isPlay=()=>ui.screen==='game'||ui.screen==='vgame';
 /* Kachelinhalte verkleinern, bis sie in ihren Platz passen */
 let fitKey='',fitVal=1;
+/* Spielansicht ohne Scrollen: Kennzahl-Zeilen von unten ausblenden, bis alles in sein Feld passt.
+   Alle Werte gibt es im Pop-up (Spielername antippen). */
+function trimRows(box,extra){const over=()=>box.scrollHeight>box.clientHeight+1;if(!over())return;
+  const dts=[...box.querySelectorAll('dl>dt')],dds=[...box.querySelectorAll('dl>dd')];
+  for(let i=dts.length-1;i>=0&&over();i--){dts[i].style.display='none';dds[i].style.display='none'}
+  if(extra)for(const sel of extra){if(!over())break;box.querySelectorAll(sel).forEach(e=>e.style.display='none')}
+  if(over())box.classList.add('tight')}
+function fitVs(){document.querySelectorAll('.vboard .vp').forEach(v=>trimRows(v,['.vmh','.vlg','.vbl']))}
 function fitTiles(){const ts=[...document.querySelectorAll('.tslot>.tile')];if(!ts.length)return;
   if(!getComputedStyle(ts[0].parentElement).contain.includes('size')){ts.forEach(t=>t.style.setProperty('--ts',1));return}
   const key=[innerWidth,innerHeight,document.documentElement.style.getPropertyValue('--fs'),S.settings.tiles.join(),ts.map(t=>t.querySelector('header').textContent).join()].join('|');
   if(key!==fitKey){ts.forEach(t=>t.style.setProperty('--ts',1));const over=()=>ts.some(t=>t.scrollHeight>t.clientHeight+1);let lo=1;
-    if(over()){lo=.25;let hi=1;for(let k=0;k<9;k++){const m=(lo+hi)/2;ts.forEach(t=>t.style.setProperty('--ts',m));if(over())hi=m;else lo=m}}
+    if(over()){lo=.8;let hi=1;for(let k=0;k<9;k++){const m=(lo+hi)/2;ts.forEach(t=>t.style.setProperty('--ts',m));if(over())hi=m;else lo=m}}
     fitKey=key;fitVal=lo}
-  ts.forEach(t=>t.style.setProperty('--ts',fitVal))}
+  ts.forEach(t=>t.style.setProperty('--ts',fitVal));ts.forEach(t=>trimRows(t))}
 /* Auto-Scaling: Basisgröße aus den verfügbaren Bildschirm-Pixeln (CSS-Pixel) ableiten.
    100 % = 1280 × 800 px quer bzw. 800 × 1280 px hochkant. Alles in rem wächst und schrumpft mit. */
 const SC_REF=[1280,800],SC_MIN=.85,SC_MAX=2.5,FONT_F={s:.875,m:1,l:1.125,xl:1.25};
@@ -1083,7 +1111,7 @@ const scaleInfo=()=>`Bildschirm ${scW} × ${scH} px, Skalierung ${Math.round(scN
 /* Bei Größen- oder Lagewechsel neu skalieren; nicht, solange die Bildschirmtastatur für ein Textfeld offen ist */
 function onResize(){cancelAnimationFrame(scRaf);scRaf=requestAnimationFrame(()=>{const a=document.activeElement;
   if(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type==='text')))return;
-  applyScale();if(ui.screen==='game')fitTiles()})}
+  applyScale();if(isPlay())render()})}
 window.addEventListener('resize',onResize);
 document.addEventListener('focusout',onResize);
 if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',onResize);
@@ -1091,13 +1119,13 @@ if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.ad
 async function applyOrient(manual){const o=screen.orientation,m=S.settings.orient||'auto';if(!o)return;
   try{if(m==='auto'){if(o.unlock)o.unlock()}else await o.lock(m)}
   catch(e){if(manual)toast('Feste Ausrichtung ist nur in der installierten App möglich. Hier gilt die Drehung des Geräts.')}}
-if(document.fonts)document.fonts.ready.then(()=>{fitKey='';if(ui.screen==='game')fitTiles()});
+if(document.fonts)document.fonts.ready.then(()=>{fitKey='';if(ui.screen==='game'||ui.screen==='vgame')render()});
 function render(){
   const keep=lastScr===ui.screen,sc=[...$app.querySelectorAll('.body,.board,.vboard,.mod')].map(e=>e.scrollTop);
   let h;switch(ui.screen){case 'games':h=vGames();break;case 'new':h=vNew();break;case 'game':h=vGame();break;case 'sum':h=vSum();break;case 'players':h=vPlayers();break;case 'settings':h=vSettings();break;case 'versus':h=vVersus();break;case 'vnew':h=vVsNew();break;case 'vgame':h=vVsGame();break;case 'vsum':h=vVsSum();break;default:h=vHome()}
   $app.innerHTML=h+vModal();
   if(keep)[...$app.querySelectorAll('.body,.board,.vboard,.mod')].forEach((e,i)=>{if(sc[i])e.scrollTop=sc[i]});
-  if(ui.screen==='game')fitTiles();lastScr=ui.screen}
+  if(ui.screen==='game')fitTiles();if(ui.screen==='vgame')fitVs();lastScr=ui.screen}
 function applyTheme(){const r=document.documentElement,t=S.settings.theme;if(t==='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);applyScale()}
 let wl=null,wlT=null;const WAKE_MIN=5;
 async function wake(on){clearTimeout(wlT);try{const m=S.settings.wake;
@@ -1261,7 +1289,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
 document.addEventListener('keydown',e=>{if(ui.modal&&['pstat','vpstat','vlogm'].includes(ui.modal.type)){const nv={pstat:A.pnav,vpstat:A.vpnav,vlogm:A.vlnav}[ui.modal.type];if(e.key==='ArrowLeft')return nv(-1);if(e.key==='ArrowRight')return nv(1);if(e.key==='Escape')return A.closeM()}if(e.key!=='Enter')return;if(e.target.id==='np')A.addP();if(e.target.id==='pnew')A.pNew();if(e.target.id==='ngname')A.ngAdd();if(e.target.id==='vnname')A.vnAdd()});
 
 /* ---------- Schriften: lokale Dateien, sonst Google Fonts ---------- */
-if(document.fonts){const gf=()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap';document.head.appendChild(l);l.onload=()=>{fitKey='';if(ui.screen==='game')fitTiles()}};
+if(document.fonts){const gf=()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap';document.head.appendChild(l);l.onload=()=>{fitKey='';if(ui.screen==='game'||ui.screen==='vgame')render()}};
   document.fonts.load('600 1em "Barlow Condensed"').then(f=>{if(!f.length)gf()},gf)}
 
 /* ---------- Updates: Hinweis „Neue Version verfügbar“ ---------- */
