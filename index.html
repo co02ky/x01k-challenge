@@ -374,10 +374,9 @@ h3.lab{font-size:1rem;margin:.9rem 0 .4rem}
 .ckl.nock{padding-left:1.75rem;cursor:default}
 .tile header .dran{margin-right:auto;font-weight:500}
 /* Hinweis auf ausgeblendete Kennzahlen */
-.more{flex:none;border:0;border-radius:999px;padding:.05rem .55rem;font-family:var(--body);font-size:.8rem;font-weight:700;line-height:1.4;background:var(--line);color:var(--ink);margin-left:auto}
-.tile header .dran~.more,.vp header .vn~.more{margin-left:0}
+.edbar{display:flex;justify-content:flex-end;margin-top:.75rem}
+.edhint{margin:.75rem 0 0}
 .vp.sm header{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}.vp.sm header .vn{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.tile.cur .more,.vp.cur .more{background:rgba(255,255,255,.25);color:#fff}
 /* Sortierbare Kennzahl-Liste in den Einstellungen */
 .stl{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .stl li{display:flex;align-items:center;gap:.5rem;padding:.3rem .5rem;border-top:1px solid var(--line);background:var(--bg)}
@@ -1109,7 +1108,7 @@ function vSettings(){
       <p class="muted small">Das Layout stellt sich bei jeder Drehung selbst um. Eine feste Ausrichtung greift nur in der installierten App (Start über den Startbildschirm), im Browser bestimmt das Gerät.</p>
       <h3>Bildschirm während der Challenge wach halten</h3>${radio('wk','idle',s.wake,'bis 5 Minuten nach der letzten Eingabe (akkuschonend)','setWake')}${radio('wk','always',s.wake,'immer','setWake')}${radio('wk','off',s.wake,'nie (es gilt der Bildschirm-Timeout von Android)','setWake')}</section>
     <section class="set"><h2>Kennzahlen in der Spielansicht</h2>
-      <p class="muted small" style="margin-top:0">Jede Spielart hat ihre eigene Liste. Die Reihenfolge ist zugleich die Wichtigkeit: Ist auf dem Bildschirm zu wenig Platz, fallen die unteren Kennzahlen zuerst weg. Ein „+3“ im Spielerfeld zeigt, wie viele fehlen. Ein Tipp darauf oder auf den Spielernamen zeigt alle Werte.</p>
+      <p class="muted small" style="margin-top:0">Jede Spielart hat ihre eigene Liste. Die Reihenfolge ist zugleich die Wichtigkeit: Ist auf dem Bildschirm zu wenig Platz, fallen die unteren Kennzahlen zuerst weg. Alle Werte zeigt ein Tipp auf den Spielernamen; dort lässt sich die Auswahl über „Editieren“ auch direkt ändern.</p>
       <div class="tabs" role="tablist" aria-label="Spielart">${SM.map(([k,l])=>`<button role="tab" aria-selected="${md===k}" class="${md===k?'on':''}" data-a="stTab" data-v="${k}">${l}</button>`).join('')}</div>
       ${statList(md)}
       <p class="muted small">${md==='c'?'Cricket-Werte gibt es immer, weil Cricket Dart für Dart eingegeben wird.':'Einzeldart-Werte (Ø 1. Dart, T20, Double-Quote, Miss …) gibt es nur bei der Eingabe Dart für Dart.'}${md==='ch'?'':' In Team-Matches zeigt jedes Teamfeld die Spieler mit ihrem AVG, alle Werte gibt es per Tipp auf den Namen.'}</p>
@@ -1119,9 +1118,10 @@ function vSettings(){
       <div class="btns"><button class="btn" data-a="exp">Daten exportieren</button><button class="btn" data-a="imp">Daten importieren</button><button class="btn" data-a="demo">Demodaten erzeugen</button><button class="btn dan" data-a="wipe">Alle Daten löschen</button></div></section>
   </div></div></div>`}
 
-/* Zeilen fürs Spieler-Pop-up: erst die angezeigten (in ihrer Reihenfolge), dann die übrigen; Häkchen schaltet um */
-function statRows(md,val){const sel=S.settings.stats[md],rest=Object.keys(CAT[md]).filter(k=>!sel.includes(k));
-  const tr=(k,on)=>`<tr><td><label class="ckl"><input type="checkbox" ${on?'checked':''} data-a="stTog" data-v="${md}:${k}">${CAT[md][k].l}</label></td><td>${val(k)}</td></tr>`;
+/* Zeilen fürs Spieler-Pop-up: erst die angezeigten (in ihrer Reihenfolge), dann die übrigen; Häkchen nur beim Editieren */
+const editBar=(on,txt)=>`${on?`<p class="muted small edhint">${txt}</p>`:''}<div class="edbar"><button class="btn sm ${on?'pri':''}" data-a="stEdit" aria-pressed="${on}">${on?'Fertig':'Editieren'}</button></div>`;
+function statRows(md,val,edit){const sel=S.settings.stats[md],rest=Object.keys(CAT[md]).filter(k=>!sel.includes(k));
+  const tr=(k,on)=>`<tr><td>${edit?`<label class="ckl"><input type="checkbox" ${on?'checked':''} data-a="stTog" data-v="${md}:${k}">${CAT[md][k].l}</label>`:CAT[md][k].l}</td><td>${val(k)}</td></tr>`;
   return (sel.length?`<tr class="grp"><td colspan="2">In der Spielansicht</td></tr>${sel.map(k=>tr(k,true)).join('')}`:'')+(rest.length?`<tr class="grp"><td colspan="2">Weitere Kennzahlen</td></tr>${rest.map(k=>tr(k,false)).join('')}`:'')}
 function vModal(){const m=ui.modal;if(!m)return '';let h='';
   if(m.type==='confirm')h=`<h2>${esc(m.title)}</h2><p>${esc(m.text)}</p><div class="acts"><button class="btn" data-a="closeM">Abbrechen</button><button class="btn pri" data-a="yes">${esc(m.label)}</button></div>`;
@@ -1130,8 +1130,8 @@ function vModal(){const m=ui.modal;if(!m)return '';let h='';
   else if(m.type==='pstat'){const g=game(),G=gameAgg(g),a=G.per[m.pid]||acc(),r=calc(m.pid,'all',[0,8.64e15],g.id),i=g.parts.indexOf(m.pid);
     const st=(g.active.includes(m.pid)?(g.cur===m.pid&&!g.finished?'am Wurf':'aktiv'):'inaktiv')+(a.inn?'':', Double-In offen');
     const ON=S.settings.stats.ch;
-    const body=statRows('ch',k=>CAT.ch[k].f(a,G))+`<tr class="grp"><td colspan="2">Sonstiges</td></tr><tr><td><span class="ckl nock">Spielzeit</span></td><td>${fhms(r.dur)}</td></tr>`;
-    h=`<button class="x" data-a="closeM" aria-label="Schließen">×</button><div class="pshead"><button class="arr" data-a="pnav" data-v="-1" aria-label="Vorheriger Spieler">‹</button><h2>${esc(pname(m.pid))}</h2><button class="arr" data-a="pnav" data-v="1" aria-label="Nächster Spieler">›</button></div><p class="psub muted small">Spieler ${i+1} von ${g.parts.length} – ${st}</p><p class="muted small" style="margin:0 0 .6rem">Häkchen = Kennzahl in der Spielansicht anzeigen (gilt für alle Spieler). Die Reihenfolge lässt sich in den Einstellungen ändern.</p><div class="tblwrap"><table class="st"><tbody>${body}</tbody></table></div>`}
+    const ed=!!m.edit,body=statRows('ch',k=>CAT.ch[k].f(a,G),ed)+`<tr class="grp"><td colspan="2">Sonstiges</td></tr><tr><td>${ed?'<span class="ckl nock">Spielzeit</span>':'Spielzeit'}</td><td>${fhms(r.dur)}</td></tr>`;
+    h=`<button class="x" data-a="closeM" aria-label="Schließen">×</button><div class="pshead"><button class="arr" data-a="pnav" data-v="-1" aria-label="Vorheriger Spieler">‹</button><h2>${esc(pname(m.pid))}</h2><button class="arr" data-a="pnav" data-v="1" aria-label="Nächster Spieler">›</button></div><p class="psub muted small">Spieler ${i+1} von ${g.parts.length} – ${st}</p><div class="tblwrap"><table class="st"><tbody>${body}</tbody></table></div>${editBar(ed,'Häkchen = Kennzahl in der Spielansicht anzeigen (gilt für alle Spieler). Neue Kennzahlen kommen ans Ende der Liste; die Reihenfolge lässt sich in den Einstellungen ändern.')}`}
   else if(m.type==='parts'){const g=game(),G=gameAgg(g),full=g.parts.length>=8,avail=S.players.filter(p=>!p.archived&&!g.parts.includes(p.id)).sort(byName);
     h=`<button class="x" data-a="closeM" aria-label="Schließen">×</button><h2>Spieler der Challenge</h2><p class="muted small">${g.parts.length} von 8 Plätzen belegt. Die Reihenfolge ist die Wurfreihenfolge. Entfernte Spieler behalten ihre bisherigen Würfe in der Challenge.</p>
     <div class="list">${g.parts.map((p,i)=>{const a=G.per[p];return `<div class="row"><span class="no">${i+1}</span><span class="grow">${esc(pname(p))} <span class="muted small">${g.active.includes(p)?'aktiv':'inaktiv'}${a&&a.darts?', '+fi(a.darts)+' Darts':''}</span></span><button class="btn dan sm" data-a="pRem" data-v="${p}">Entfernen</button></div>`}).join('')}</div>
@@ -1146,10 +1146,9 @@ function vModal(){const m=ui.modal;if(!m)return '';let h='';
     const md=x?'x':'c',lr=legRun(mm,L),ctx={a:rs[0],q:lr.Q[i],d:x?vDarts(mm,i):null};
     h=`<button class="x" data-a="closeM" aria-label="Schließen">×</button><div class="pshead"><button class="arr" data-a="vpnav" data-v="-1" aria-label="Vorheriger Spieler">‹</button><h2>${esc(pname(pid))}</h2><button class="arr" data-a="vpnav" data-v="1" aria-label="Nächster Spieler">›</button></div>
     <p class="psub muted small">Spieler ${i+1} von ${mm.players.length}${mm.teams?`, Team ${si+1}`:''} – ${st}</p>
-    <p class="muted small" style="margin:0 0 .6rem">Häkchen = Kennzahl in der Spielansicht anzeigen (gilt für alle ${x?'X01':'Cricket'}-Matches).${mm.teams?' In Team-Matches zeigt die Spielansicht je Spieler nur den AVG.':''}</p>
-    <div class="tblwrap" style="margin-bottom:1rem"><table class="st"><tbody>${statRows(md,k=>CAT[md][k].f(ctx))}</tbody></table></div>
+    <div class="tblwrap" style="margin-bottom:1rem"><table class="st"><tbody>${statRows(md,k=>CAT[md][k].f(ctx),!!m.edit)}</tbody></table></div>
     <h2 style="margin:0 0 .5rem;font-size:1.2rem">Vergleich</h2>
-    <div class="tblwrap"><table class="st"><thead><tr><th></th><th>Dieses Match</th><th>Alle ${esc(mTitle(mm))}-Matches</th></tr></thead><tbody>${body}</tbody></table></div>`}
+    <div class="tblwrap"><table class="st"><thead><tr><th></th><th>Dieses Match</th><th>Alle ${esc(mTitle(mm))}-Matches</th></tr></thead><tbody>${body}</tbody></table></div>${editBar(!!m.edit,`Häkchen = Kennzahl in der Spielansicht anzeigen (gilt für alle ${x?'X01':'Cricket'}-Matches). Neue Kennzahlen kommen ans Ende der Liste; die Reihenfolge lässt sich in den Einstellungen ändern.${mm.teams?' In Team-Matches zeigt die Spielansicht je Spieler nur den AVG.':''}`)}`}
   else if(m.type==='vlogm')h=vLogModal(m);
   else if(m.type==='vleg'||m.type==='vwin')h=vModalHtml(m);
   else if(m.type==='vsin')h=vSumModal(m);
@@ -1165,11 +1164,7 @@ let fitKey='',fitVal=1;
    Alle Werte gibt es im Pop-up (Spielername antippen). */
 function trimRows(box,extra){const over=()=>box.scrollHeight>box.clientHeight+1;
   const dts=[...box.querySelectorAll('dl>dt')],dds=[...box.querySelectorAll('dl>dd')];if(!over())return dts.length;
-  /* Hinweis „+N“ im Kopf: zeigt, wie viele Kennzahlen fehlen; Tipp öffnet das Pop-up des Spielers */
-  const hd=box.querySelector('header'),tn=hd&&hd.querySelector('.tname');let bd=null;
-  if(hd){bd=document.createElement(tn?'button':'span');bd.className='more';if(tn){bd.dataset.a=tn.dataset.a;bd.dataset.v=tn.dataset.v}hd.appendChild(bd)}
-  let n=0;for(let i=dts.length-1;i>=0&&over();i--){dts[i].style.display='none';dds[i].style.display='none';n++;if(bd){bd.textContent='+'+n;bd.setAttribute('aria-label',n+' weitere Kennzahlen anzeigen')}}
-  if(bd&&!n)bd.remove();
+  let n=0;for(let i=dts.length-1;i>=0&&over();i--){dts[i].style.display='none';dds[i].style.display='none';n++}
   if(extra)for(const sel of extra){if(!over())break;box.querySelectorAll(sel).forEach(e=>e.style.display='none')}
   if(over())box.classList.add('tight');return dts.length-n}
 function fitVs(){const m=vm(),vs=[...document.querySelectorAll('.vboard .vp')];let n=Infinity;
@@ -1357,6 +1352,7 @@ const A={
   setScale(v){S.settings.scale=v;applyScale();save();render()},
   setOrient(v){S.settings.orient=v;save();render();applyOrient(true)},
   stTab(v){ui.stTab=v;render()},
+  stEdit(){if(ui.modal){ui.modal.edit=!ui.modal.edit;render()}},
   stTog(v){const [md,k]=v.split(':'),a=S.settings.stats[md],i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);fitKey='';save();render()},
   stMv(v){const [md,k,d]=v.split(':'),a=S.settings.stats[md],i=a.indexOf(k),j=i+(+d);if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];fitKey='';save();render()},
   stReset(md){S.settings.stats[md]=[...STAT_DEF[md]];fitKey='';save();render()},
