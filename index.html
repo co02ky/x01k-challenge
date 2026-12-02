@@ -531,7 +531,9 @@ const CAT={
     s80:{l:'80+ Aufnahmen',f:a=>fi(a.s80)},
     s60:{l:'60+ Aufnahmen',f:a=>fi(a.s60)},
     dtc:{l:'Darts to Check-In',f:a=>a.inn?fi(a.dtc):'–'},
-    ...SD},
+    ...SD,
+    /* Double-Quote: 1 Treffer pro Darts to Check-In */
+    dq:{l:'Double-Quote',f:a=>a.inn?`${fp(1/a.dtc)} (1/${a.dtc})`:'–'}},
   /* X01-Versus: c.a = Werte im Match, c.q = Werte im laufenden Leg, c.d = Einzeldarts im Match */
   x:{
     avg:{l:'AVG',f:c=>c.a.xd?f1(c.a.xs/c.a.xd*3):'–'},
@@ -549,7 +551,9 @@ const CAT={
     s60:{l:'60+ Aufnahmen',f:c=>fi(c.a.s60)},
     hf:{l:'Höchstes Finish',f:c=>c.a.coN?fi(c.a.hf):'–'},
     bl:{l:'Bestes Leg',f:c=>c.a.bl!=null?fi(c.a.bl)+' Darts':'–'},
-    ...Object.fromEntries(Object.keys(SD).map(k=>[k,sdx(k)]))},
+    ...Object.fromEntries(Object.keys(SD).map(k=>[k,sdx(k)])),
+    /* Double-Quote: getroffene Doppel / Darts aufs Doppel – Check-in (bei Double-In) und Check-out (bei Double-Out) */
+    dq:{l:'Double-Quote',f:c=>c.a.dqD?`${fp(c.a.dqH/c.a.dqD)} (${c.a.dqH}/${c.a.dqD})`:'–'}},
   /* Cricket */
   c:{
     mpr:{l:'MPR',f:c=>c.a.cd?f2(c.a.marks/c.a.cd*3):'–'},
@@ -606,7 +610,7 @@ function one(m,r){if(r<=0)return false;const dbl=(r<=40&&r%2===0)||r===50,trp=r<
 /* Eine X01-Aufnahme: Rest und Double-In gehören der Seite sd, die Statistik dem Spieler p */
 function x01Step(m,sd,p,d){const before=sd.rest;let r=before,s=0,used=0,bust=false,co=false,pre=0,dad=0;const cnt=[];
   for(const [f,k] of d){used++;const v=f*k;
-    if(!sd.inn){if(k===2&&f>0)sd.inn=true;else{pre++;cnt.push(false);continue}}
+    if(!sd.inn){if(k===2&&f>0){sd.inn=true;p.ci++}else{pre++;cnt.push(false);continue}}
     if(one(m,r))dad++;
     const nr=r-v,okOut=m.out==='single'?true:m.out==='double'?k===2:k>=2;
     if(nr<0||(nr===0&&!okOut)||(nr===1&&m.out!=='single')){bust=true;cnt.push(false);break}
@@ -627,12 +631,12 @@ function crStep(m,P,Q,pi,d){const me=P[pi],ops=P.filter((o,i)=>i!==pi),q=Q[pi];l
   return {used,mk,cnt,end:win,win}}
 function legP(m){const x=m.mode!=='cricket';
   const P=sidesOf(m).map(()=>x?{rest:m.start,inn:m.in!=='double',darts:0,last:null}:{mk:Object.fromEntries(CR.map(f=>[f,0])),pts:0,darts:0,marks:0,last:null});
-  const Q=m.players.map(()=>x?{darts:0,score:0,vis:0,f9s:0,f9d:0,dad:0,hi:0,s60:0,s80:0,s100:0,s140:0,s180:0,co:0,pre:0,last:null}:{darts:0,marks:0,vis:0,last:null});
+  const Q=m.players.map(()=>x?{darts:0,score:0,vis:0,f9s:0,f9d:0,dad:0,hi:0,s60:0,s80:0,s100:0,s140:0,s180:0,co:0,pre:0,ci:0,last:null}:{darts:0,marks:0,vis:0,last:null});
   return {P,Q}}
 const step=(m,P,Q,pi,d)=>m.mode==='cricket'?crStep(m,P,Q,pi,d):x01Step(m,P[sideOf(m,pi)],Q[pi],d);
 /* X01-Aufnahme, die als Summe erfasst wurde: v={sum,n,pre,ci,dad} */
 function x01Sum(m,sd,p,v){const before=sd.rest;let s=v.sum,used=v.n,pre=0,bust=false,co=false;
-  if(!sd.inn){if(v.ci&&s>0){sd.inn=true;pre=v.pre||0}else{pre=used;s=0}}
+  if(!sd.inn){if(v.ci&&s>0){sd.inn=true;pre=v.pre||0;p.ci++}else{pre=used;s=0}}
   const nr=before-s;if(nr<0||(nr===1&&m.out!=='single'))bust=true;else if(nr===0&&s>0)co=true;if(bust)s=0;
   const vi=p.vis;p.vis++;p.darts+=used;p.score+=s;p.pre+=pre;p.dad+=v.dad||0;if(vi<3){p.f9s+=s;p.f9d+=used}
   if(s>p.hi)p.hi=s;{const bd=band(s);if(bd)p[bd]++}
@@ -680,7 +684,7 @@ function vCreate(c,players,first,teams){const m={id:uid(),mode:c.mode,input:c.mo
   if(teams)m.teams=teams.map(t=>[...t]);m.legs.push(newLeg(m));return m}
 
 /* Statistik über Matches und Zeiträume (immer je Spieler, auch im Team) */
-function vCalc(pid,mode,[a,b],mid){const r={all:pid==='all',mt:0,mw:0,lp:0,lw:0,xd:0,xs:0,xv:0,f9s:0,f9d:0,hi:0,s60:0,s80:0,s100:0,s140:0,s180:0,dad:0,coN:0,hf:0,bl:null,wld:0,wl:0,cd:0,marks:0,cv:0,cbl:null,clw:0};
+function vCalc(pid,mode,[a,b],mid){const r={all:pid==='all',mt:0,mw:0,lp:0,lw:0,xd:0,xs:0,xv:0,f9s:0,f9d:0,hi:0,s60:0,s80:0,s100:0,s140:0,s180:0,dad:0,coN:0,dqH:0,dqD:0,hf:0,bl:null,wld:0,wl:0,cd:0,marks:0,cv:0,cbl:null,clw:0};
   for(const m of S.matches){if(mid&&m.id!==mid)continue;if(mode!=='all'&&String(m.mode)!==mode)continue;
     const idx=pid==='all'?m.players.map((_,i)=>i):[m.players.indexOf(pid)].filter(i=>i>=0);if(!idx.length)continue;const x=m.mode!=='cricket';
     if(m.finished&&m.finished>=a&&m.finished<b){r.mt++;if(!r.all&&m.winner===sideOf(m,idx[0]))r.mw++}
@@ -690,6 +694,7 @@ function vCalc(pid,mode,[a,b],mid){const r={all:pid==='all',mt:0,mw:0,lp:0,lw:0,
         const once=won&&(!r.all||st.out[st.out.length-1].p===i),ld=once?st.P[si].darts:0;
         if(x){r.xd+=p.darts;r.xs+=p.score;r.xv+=p.vis;r.f9s+=p.f9s;r.f9d+=p.f9d;if(p.hi>r.hi)r.hi=p.hi;r.s60+=p.s60;r.s80+=p.s80;r.s100+=p.s100;r.s140+=p.s140;r.s180+=p.s180;r.dad+=p.dad;
           if(p.co){r.coN++;if(p.co>r.hf)r.hf=p.co}
+          {const dOut=m.out==='double';r.dqH+=p.ci+(dOut&&p.co?1:0);r.dqD+=p.pre+p.ci+(dOut?p.dad:0)}
           if(once){r.wl++;r.wld+=ld;r.bl=r.bl==null?ld:Math.min(r.bl,ld)}}
         else{r.cd+=p.darts;r.marks+=p.marks;r.cv+=p.vis;if(once){r.clw++;r.cbl=r.cbl==null?ld:Math.min(r.cbl,ld)}}}}}
   return r}
@@ -697,7 +702,7 @@ const VROWS=[
   ['g','Umfang'],['Matches',r=>r.mt,fi,0],['Gewonnene Matches',r=>r.all?null:r.mw,fi,1],['Siegquote',r=>r.all||!r.mt?null:r.mw/r.mt,fp,1],['Legs gespielt',r=>r.lp,fi,0],['Legs gewonnen',r=>r.all?null:r.lw,fi,1],
   ['g','X01: Average','x'],['3-Dart-AVG',r=>r.xd?r.xs/r.xd*3:null,f1,1,'x'],['First-9-AVG',r=>r.f9d?r.f9s/r.f9d*3:null,f1,1,'x'],['Höchste Aufnahme',r=>r.xv?r.hi:null,fi,1,'x'],
   ['g','X01: Scoring','x'],['60+ Aufnahmen',r=>r.xv?r.s60:null,fi,1,'x'],['80+ Aufnahmen',r=>r.xv?r.s80:null,fi,1,'x'],['100+ Aufnahmen',r=>r.xv?r.s100:null,fi,1,'x'],['140+ Aufnahmen',r=>r.xv?r.s140:null,fi,1,'x'],['180er',r=>r.xv?r.s180:null,fi,1,'x'],
-  ['g','X01: Checkout','x'],['Checkout-Quote',r=>r.dad?r.coN/r.dad:null,fp,1,'x'],['Checkouts',r=>r.xv?r.coN:null,fi,1,'x'],['Darts auf ein Finish',r=>r.xv?r.dad:null,fi,0,'x'],['Höchstes Finish',r=>r.coN?r.hf:null,fi,1,'x'],['Bestes Leg (Darts)',r=>r.bl,fi,-1,'x'],['Ø Darts pro gewonnenem Leg',r=>r.wl?r.wld/r.wl:null,f1,-1,'x'],
+  ['g','X01: Checkout','x'],['Checkout-Quote',r=>r.dad?r.coN/r.dad:null,fp,1,'x'],['Double-Quote',r=>r.dqD?r.dqH/r.dqD:null,fp,1,'x'],['Checkouts',r=>r.xv?r.coN:null,fi,1,'x'],['Darts auf ein Finish',r=>r.xv?r.dad:null,fi,0,'x'],['Höchstes Finish',r=>r.coN?r.hf:null,fi,1,'x'],['Bestes Leg (Darts)',r=>r.bl,fi,-1,'x'],['Ø Darts pro gewonnenem Leg',r=>r.wl?r.wld/r.wl:null,f1,-1,'x'],
   ['g','Cricket','c'],['MPR (Marks pro Aufnahme)',r=>r.cd?r.marks/r.cd*3:null,f2,1,'c'],['Marks',r=>r.cv?r.marks:null,fi,0,'c'],['Darts',r=>r.cv?r.cd:null,fi,0,'c'],['Bestes Leg (Darts)',r=>r.cbl,fi,-1,'c']];
 const vRowCat=rw=>rw[0]==='g'?rw[2]:rw[4];
 
@@ -1051,8 +1056,8 @@ const ROWS=[
   ['g','Single-Dart-AVG (nur Einzeldart-Eingabe)'],['1. Dart',r=>da(r,0),f2,1],['2. Dart',r=>da(r,1),f2,1],['3. Dart',r=>da(r,2),f2,1],
   ['g','Scoring'],['Gesamtscore',r=>r.score,fi,0],['60+ Aufnahmen',r=>r.s60,fi,1],['80+ Aufnahmen',r=>r.s80,fi,1],['100+ Aufnahmen',r=>r.s100,fi,1],['140+ Aufnahmen',r=>r.s140,fi,1],['180er',r=>r.s180,fi,1],
   ['g','Big Triples (nur Einzeldart-Eingabe)'],['Anzahl T20',r=>r.dD?r.t20:null,fi,1],['Anzahl T19',r=>r.dD?r.t19:null,fi,1],['Anzahl T18',r=>r.dD?r.t18:null,fi,1],['Aufnahmen mit Big Triple',r=>r.dD?r.btv:null,fi,1],
-  ['g','Treffer (nur Einzeldart-Eingabe)'],['Double-Quote',r=>r.dD?r.dbl/r.dD:null,fp,1],['Bull-Treffer',r=>r.dD?r.bull:null,fi,1],['Miss',r=>r.dD?r.miss:null,fi,-1],['Miss-Quote',r=>r.dD?r.miss/r.dD:null,fp,-1],
-  ['g','Check-In'],['Check-Ins',r=>r.dtc.length,fi,0],['Ø Darts to Check-In',r=>r.dtc.length?r.dtc.reduce((s,x)=>s+x,0)/r.dtc.length:null,f1,-1],['Bester Check-In',r=>r.dtc.length?Math.min(...r.dtc):null,fi,-1],
+  ['g','Treffer (nur Einzeldart-Eingabe)'],['Bull-Treffer',r=>r.dD?r.bull:null,fi,1],['Miss',r=>r.dD?r.miss:null,fi,-1],['Miss-Quote',r=>r.dD?r.miss/r.dD:null,fp,-1],
+  ['g','Check-In'],['Check-Ins',r=>r.dtc.length,fi,0],['Double-Quote',r=>r.dtc.length?r.dtc.length/r.dtc.reduce((s,x)=>s+x,0):null,fp,1],['Ø Darts to Check-In',r=>r.dtc.length?r.dtc.reduce((s,x)=>s+x,0)/r.dtc.length:null,f1,-1],['Bester Check-In',r=>r.dtc.length?Math.min(...r.dtc):null,fi,-1],
   ['g','Spieldauer'],['Gesamt',r=>r.vis?r.dur:null,fhms,0]];
 
 function vPlayers(){
