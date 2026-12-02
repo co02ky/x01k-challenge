@@ -4,18 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>X01k-Challenge</title>
-<meta name="theme-color" content="#123d25">
-<meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
 :root{
   --bg:#ece4cf; --surface:#faf6ec; --surface2:#e2d7bb; --key:#f4eddc; --ink:#1c201d; --muted:#5d5f55; --line:#c9bc98;
   --green:#16703c; --green-soft:#d3e7d4; --red:#b22a26; --red-soft:#f3d9d4;
@@ -53,7 +45,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .top .sp{flex:1}
 .back{border:0;background:none;padding:.4rem .2rem;font-weight:600;color:var(--green);white-space:nowrap}
 .body{flex:1;overflow:auto;padding:1.25rem 1rem 2.5rem}
-.wrap{max-width:980px;margin:0 auto}
+.wrap{max-width:61.25rem;margin:0 auto}
 h2{font-family:var(--cond);font-weight:600;font-size:1.4rem;margin:1.6rem 0 .6rem}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:.6rem 1rem;font-weight:600;white-space:nowrap}
 .btn.pri{background:var(--green);border-color:var(--green);color:#fff}
@@ -67,16 +59,16 @@ h2{font-family:var(--cond);font-weight:600;font-size:1.4rem;margin:1.6rem 0 .6re
 .grow{flex:1;min-width:12rem}
 .empty{padding:1.1rem 1rem;color:var(--muted)}
 .cnum{font-family:var(--cond);font-weight:600;font-size:1.35rem}
-.mini{height:6px;border-radius:3px;background:var(--surface2);margin:.35rem 0;overflow:hidden;max-width:420px}
+.mini{height:6px;border-radius:3px;background:var(--surface2);margin:.35rem 0;overflow:hidden;max-width:26.25rem}
 .mini i{display:block;height:100%;background:var(--green)}
 input[type=text]{font:inherit;padding:.55rem .7rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:0}
 input[type=checkbox],input[type=radio]{width:1.15rem;height:1.15rem;accent-color:var(--green);margin:0}
 textarea{width:100%;min-height:11rem;font:.8rem/1.35 ui-monospace,Consolas,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.5rem}
 
 /* Home */
-.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2.5rem;max-width:1000px;margin:0 auto;min-height:100%;align-items:center;padding:1rem .25rem}
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2.5rem;max-width:62.5rem;margin:0 auto;min-height:100%;align-items:center;padding:1rem .25rem}
 .brand{display:flex;flex-direction:column;gap:1rem}
-.brand svg{width:min(220px,46vw);height:auto}
+.brand svg{width:min(13.75rem,46vw);height:auto}
 .brand h1{font-family:var(--cond);font-size:clamp(2.8rem,6vw,4rem);line-height:.95;margin:0;font-weight:700;letter-spacing:-.01em}
 .brand p{margin:0;font-size:1.1rem}
 .menu{display:flex;flex-direction:column;gap:.75rem}
@@ -93,7 +85,7 @@ textarea{width:100%;min-height:11rem;font:.8rem/1.35 ui-monospace,Consolas,monos
 .targets button.ex,.seg button.ex{border-style:dashed}
 .targets button{font-family:var(--cond);font-size:1.7rem;font-weight:600;padding:.8rem .3rem;border:2px solid var(--line);background:var(--surface);border-radius:8px;font-variant-numeric:tabular-nums}
 .targets button.on{border-color:var(--green);background:var(--green-soft)}
-.psel{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.5rem}
+.psel{display:grid;grid-template-columns:repeat(auto-fill,minmax(11.25rem,1fr));gap:.5rem}
 .psel button{display:flex;align-items:center;gap:.6rem;text-align:left;padding:.65rem .8rem;border:2px solid var(--line);background:var(--surface);border-radius:8px;font-weight:600}
 .psel button.on{border-color:var(--green)}
 .psel button:disabled{opacity:.45;cursor:not-allowed}
@@ -163,7 +155,7 @@ textarea{width:100%;min-height:11rem;font:.8rem/1.35 ui-monospace,Consolas,monos
 .slots .sl.sel{background:var(--green-soft);border-bottom:3px solid var(--green);border-radius:4px 4px 0 0}
 .slots em{font-style:normal;color:var(--green);min-width:2em;text-align:right}
 .tot{font-family:var(--cond);font-weight:700;font-size:clamp(1.8rem,3.5vw,2.4rem);line-height:1}
-@media (max-width:820px),(orientation:portrait){
+@media (max-width:820px),(orientation:portrait),(max-height:560px){
   .board{grid-template-columns:1fr 1fr;grid-template-rows:auto;grid-template-areas:"st st" "sl sr" "pd pd"}
   .board.few{grid-template-areas:"st st" "sl sr" "pd pd"}
   .side{grid-template-rows:none;align-content:start}
@@ -173,7 +165,7 @@ textarea{width:100%;min-height:11rem;font:.8rem/1.35 ui-monospace,Consolas,monos
 }
 
 /* Stats */
-.split{display:grid;grid-template-columns:270px minmax(0,1fr);gap:1.5rem;align-items:start}
+.split{display:grid;grid-template-columns:16.875rem minmax(0,1fr);gap:1.5rem;align-items:start}
 @media (max-width:780px){.split{grid-template-columns:1fr}}
 .prow{display:flex;align-items:center;gap:.5rem;padding:.35rem .5rem .35rem .25rem;border-top:1px solid var(--line)}
 .prow:first-child{border-top:0}
@@ -193,7 +185,7 @@ textarea{width:100%;min-height:11rem;font:.8rem/1.35 ui-monospace,Consolas,monos
 .st thead th{font-family:var(--cond);font-size:1.15rem;font-weight:600;border-top:0}
 .st tr.grp td{background:var(--green);color:#fff;font-weight:600;text-align:left}
 .st td.better{color:var(--green);font-weight:700}
-.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem;margin-bottom:1rem}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.375rem,1fr));gap:.5rem;margin-bottom:1rem}
 .kv div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem}
 .kv b{display:block;font-family:var(--cond);font-size:1.6rem;font-weight:600;font-variant-numeric:tabular-nums}
 .kv span{font-size:.85rem;color:var(--muted)}
@@ -203,7 +195,7 @@ textarea{width:100%;min-height:11rem;font:.8rem/1.35 ui-monospace,Consolas,monos
 .set h2{margin-top:0}
 .set h3{font-size:1rem;margin:1rem 0 .4rem}
 .opt{display:flex;align-items:center;gap:.6rem;padding:.35rem 0;cursor:pointer}
-.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 1rem}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(13.75rem,1fr));gap:0 1rem}
 .btns{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
 
 /* Versus */
@@ -259,7 +251,7 @@ h3.lab{font-size:1rem;margin:.9rem 0 .4rem}
 .pad .s2{grid-column:span 2}.pad .s3{grid-column:span 3}
 .vmsc{font-family:var(--cond);font-size:1.6rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:baseline}
 .wtag{font-size:.72rem;font-weight:600;padding:.1rem .45rem;border-radius:4px;background:var(--green-soft);color:var(--green)}
-@media (max-width:820px),(orientation:portrait){
+@media (max-width:820px),(orientation:portrait),(max-height:560px){
   .vboard{grid-template-columns:1fr 1fr;grid-template-rows:auto;grid-template-areas:"st st" "pa pb" "pd pd"}
   .vbig{font-size:3.6rem}
   .vboard .pad{grid-template-rows:5rem repeat(5,3.4rem)}
@@ -300,13 +292,13 @@ h3.lab{font-size:1rem;margin:.9rem 0 .4rem}
 
 /* Modal + toast */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:20}
-.mod{background:var(--surface);border-radius:12px;padding:1.25rem 1.3rem;max-width:540px;width:100%;max-height:90%;overflow:auto}
+.mod{background:var(--surface);border-radius:12px;padding:1.25rem 1.3rem;max-width:33.75rem;width:100%;max-height:90%;overflow:auto}
 .mod h2{margin-top:0}
 .acts{display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap;margin-top:1rem}
 .cibtns{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
 .cibtns button{font-family:var(--cond);font-size:1.6rem;font-weight:600;padding:1rem .5rem;border:2px solid var(--green);background:var(--green-soft);border-radius:8px}
 .mod{position:relative}
-.mod.wide{max-width:640px}
+.mod.wide{max-width:40rem}
 .x{position:absolute;top:.5rem;right:.5rem;width:2.4rem;height:2.4rem;border:0;background:none;font-size:1.7rem;line-height:1;color:var(--muted);border-radius:50%}
 .x:hover{background:var(--surface2)}
 .pshead{display:flex;align-items:center;justify-content:center;gap:.75rem;margin:0 2.5rem .2rem}
@@ -318,7 +310,7 @@ h3.lab{font-size:1rem;margin:.9rem 0 .4rem}
 .tile header .dran{margin-right:auto;font-weight:500}
 .tname{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;text-decoration:underline dotted;text-underline-offset:4px;text-decoration-thickness:1px}
 #toastwrap{position:fixed;left:0;right:0;top:0;padding:calc(3.6rem + env(safe-area-inset-top,0px)) 1rem 0;display:flex;justify-content:center;pointer-events:none;z-index:30}
-#toast{background:var(--ink);color:var(--bg);padding:.65rem 1rem;border-radius:8px;max-width:520px;opacity:0;transition:opacity .2s}
+#toast{background:var(--ink);color:var(--bg);padding:.65rem 1rem;border-radius:8px;max-width:32.5rem;opacity:0;transition:opacity .2s}
 #toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
@@ -339,7 +331,7 @@ const DB={db:null,
 const TARGETS=[10100,50100,101000,201000,301000,401000,501000];
 const isEx=t=>t%1000!==0;
 const BAD=[163,166,169,172,173,175,176,178,179];
-const DEF={vs:{mode:'501',form:'single',in:'straight',out:'double',variant:'standard',legs:5,sets:0,fixed:false},inputMode:'darts',theme:'system',font:'m',tiles:['avg','darts','avg100','score','s90','s130','s180'],wake:'idle'};
+const DEF={vs:{mode:'501',form:'single',in:'straight',out:'double',variant:'standard',legs:5,sets:0,fixed:false},inputMode:'darts',theme:'system',font:'m',tiles:['avg','darts','avg100','score','s90','s130','s180'],wake:'idle',scale:'auto'};
 const defs=()=>JSON.parse(JSON.stringify(DEF));
 const normSet=s=>{s=s||{};const o={...defs(),...s};o.vs={...defs().vs,...(s.vs||{})};if(!s.tiles&&Array.isArray(s.tiles12))o.tiles=[...s.tiles12];delete o.tiles12;delete o.tiles34;if(o.wake===true)o.wake='idle';if(o.wake===false)o.wake='off';return o};
 let S={v:1,players:[],games:[],matches:[],settings:defs()};
@@ -963,7 +955,9 @@ function vSettings(){
       <p class="muted small">Bei der Summen-Eingabe fehlen Einzeldart-Werte wie Miss, Triple-Quote oder Single-Dart-AVG. Für das Double-In fragt die App nach, mit welchem Dart eingecheckt wurde.</p></section>
     <section class="set"><h2>Darstellung</h2>
       <h3>Farbschema</h3>${radio('th','system',s.theme,'wie Gerät','setTheme')}${radio('th','dark',s.theme,'Dark Mode','setTheme')}${radio('th','light',s.theme,'Light Mode','setTheme')}
-      <h3>Schriftgröße</h3>${radio('fs','s',s.font,'Klein','setFont')}${radio('fs','m',s.font,'Normal','setFont')}${radio('fs','l',s.font,'Groß','setFont')}${radio('fs','xl',s.font,'Sehr groß','setFont')}
+      <h3>Größe der Bedienelemente</h3>${radio('sc','auto',s.scale,'automatisch an die Bildschirmgröße anpassen','setScale')}${radio('sc','off',s.scale,'feste Größe','setScale')}
+      <p class="muted small"><span id="scaleinfo">${scaleInfo()}</span>. 100 % entspricht einem Tablet mit 1280 × 800 px. Auf Handys wird bis 85 % verkleinert, auf großen Bildschirmen bis 250 % vergrößert.</p>
+      <h3>Schriftgröße (zusätzlich zur Bildschirmanpassung)</h3>${radio('fs','s',s.font,'Klein','setFont')}${radio('fs','m',s.font,'Normal','setFont')}${radio('fs','l',s.font,'Groß','setFont')}${radio('fs','xl',s.font,'Sehr groß','setFont')}
       <h3>Bildschirm während der Challenge wach halten</h3>${radio('wk','idle',s.wake,'bis 5 Minuten nach der letzten Eingabe (akkuschonend)','setWake')}${radio('wk','always',s.wake,'immer','setWake')}${radio('wk','off',s.wake,'nie (es gilt der Bildschirm-Timeout von Android)','setWake')}</section>
     <section class="set"><h2>Spielerkacheln in der Spielansicht</h2>
       <h3>Kennzahlen in den Kacheln (${s.tiles.length} gewählt)</h3><div class="checks">${checks('tiles')}</div>
@@ -994,8 +988,8 @@ function vModal(){const m=ui.modal;if(!m)return '';let h='';
     ${full?'<p class="muted small">Alle 8 Plätze sind belegt. Zum Hinzufügen zuerst einen Spieler entfernen.</p>':''}`}
   else if(m.type==='vleg'||m.type==='vwin')h=vModalHtml(m);
   else if(m.type==='vsin')h=vSumModal(m);
-  else if(m.type==='export')h=`<h2>Daten exportieren</h2><p class="muted small">Speichert alle Spieler, Challenges, Matches und Einstellungen als Datei im Download-Ordner des Tablets. Alternativ den Text kopieren.</p><textarea id="expta" readonly>${esc(JSON.stringify(S))}</textarea><div class="acts"><button class="btn" data-a="closeM">Schließen</button><button class="btn" data-a="copy">Text kopieren</button><button class="btn pri" data-a="dl">Als Datei speichern</button></div>`;
-  else if(m.type==='import')h=`<h2>Daten importieren</h2><p class="muted small">Eine Sicherungsdatei wählen oder den exportierten Text einfügen. Die vorhandenen Daten werden ersetzt.</p><p><input type="file" id="impfile" accept=".json,application/json"></p><textarea id="impta" placeholder="…oder Text hier einfügen"></textarea><div class="acts"><button class="btn" data-a="closeM">Abbrechen</button><button class="btn pri" data-a="doImp">Importieren</button></div>`;
+  else if(m.type==='export')h=`<h2>Daten exportieren</h2><p class="muted small">Im Prototyp als Text zum Kopieren. In der installierten App wird daraus ein Datei-Download.</p><textarea id="expta" readonly>${esc(JSON.stringify(S))}</textarea><div class="acts"><button class="btn" data-a="closeM">Schließen</button><button class="btn pri" data-a="copy">Kopieren</button></div>`;
+  else if(m.type==='import')h=`<h2>Daten importieren</h2><p class="muted small">Exportierten Text hier einfügen. Die vorhandenen Daten werden ersetzt.</p><textarea id="impta"></textarea><div class="acts"><button class="btn" data-a="closeM">Abbrechen</button><button class="btn pri" data-a="doImp">Importieren</button></div>`;
   return `<div class="ov"><div class="mod ${m.type==='pstat'||m.type==='parts'?'wide':''}" role="dialog" aria-modal="true">${h}</div></div>`}
 
 /* ---------- Rendern ---------- */
@@ -1004,12 +998,27 @@ const $app=document.getElementById('app');let lastScr=null;const isPlay=()=>ui.s
 let fitKey='',fitVal=1;
 function fitTiles(){const ts=[...document.querySelectorAll('.tslot>.tile')];if(!ts.length)return;
   if(!getComputedStyle(ts[0].parentElement).contain.includes('size')){ts.forEach(t=>t.style.setProperty('--ts',1));return}
-  const key=[innerWidth,innerHeight,S.settings.font,S.settings.tiles.join(),ts.map(t=>t.querySelector('header').textContent).join()].join('|');
+  const key=[innerWidth,innerHeight,document.documentElement.style.getPropertyValue('--fs'),S.settings.tiles.join(),ts.map(t=>t.querySelector('header').textContent).join()].join('|');
   if(key!==fitKey){ts.forEach(t=>t.style.setProperty('--ts',1));const over=()=>ts.some(t=>t.scrollHeight>t.clientHeight+1);let lo=1;
     if(over()){lo=.25;let hi=1;for(let k=0;k<9;k++){const m=(lo+hi)/2;ts.forEach(t=>t.style.setProperty('--ts',m));if(over())hi=m;else lo=m}}
     fitKey=key;fitVal=lo}
   ts.forEach(t=>t.style.setProperty('--ts',fitVal))}
-window.addEventListener('resize',()=>{if(ui.screen==='game')fitTiles()});
+/* Auto-Scaling: Basisgröße aus den verfügbaren Bildschirm-Pixeln (CSS-Pixel) ableiten.
+   100 % = 1280 × 800 px quer bzw. 800 × 1280 px hochkant. Alles in rem wächst und schrumpft mit. */
+const SC_REF=[1280,800],SC_MIN=.85,SC_MAX=2.5,FONT_F={s:.875,m:1,l:1.125,xl:1.25};
+let scNow=1,scW=0,scH=0,scRaf=0;
+function applyScale(){const d=document.documentElement;scW=d.clientWidth||innerWidth;scH=d.clientHeight||innerHeight;
+  const [rw,rh]=scW>=scH?SC_REF:[SC_REF[1],SC_REF[0]],auto=Math.min(SC_MAX,Math.max(SC_MIN,Math.min(scW/rw,scH/rh)));
+  scNow=S.settings.scale==='off'?1:auto;
+  d.style.setProperty('--fs',(Math.round(16*scNow*(FONT_F[S.settings.font]||1)*10)/10)+'px');
+  const el=document.getElementById('scaleinfo');if(el)el.textContent=scaleInfo()}
+const scaleInfo=()=>`Bildschirm ${scW} × ${scH} px, Skalierung ${Math.round(scNow*100)} %${S.settings.scale==='off'?' (fest)':''}`;
+/* Bei Größen- oder Lagewechsel neu skalieren; nicht, solange die Bildschirmtastatur für ein Textfeld offen ist */
+function onResize(){cancelAnimationFrame(scRaf);scRaf=requestAnimationFrame(()=>{const a=document.activeElement;
+  if(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type==='text')))return;
+  applyScale();if(ui.screen==='game')fitTiles()})}
+window.addEventListener('resize',onResize);
+document.addEventListener('focusout',onResize);
 if(document.fonts)document.fonts.ready.then(()=>{fitKey='';if(ui.screen==='game')fitTiles()});
 function render(){
   const keep=lastScr===ui.screen,sc=[...$app.querySelectorAll('.body,.board,.vboard,.mod')].map(e=>e.scrollTop);
@@ -1017,7 +1026,7 @@ function render(){
   $app.innerHTML=h+vModal();
   if(keep)[...$app.querySelectorAll('.body,.board,.vboard,.mod')].forEach((e,i)=>{if(sc[i])e.scrollTop=sc[i]});
   if(ui.screen==='game')fitTiles();lastScr=ui.screen}
-function applyTheme(){const r=document.documentElement,t=S.settings.theme;if(t==='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);r.style.setProperty('--fs',({s:14,m:16,l:18,xl:20}[S.settings.font]||16)+'px')}
+function applyTheme(){const r=document.documentElement,t=S.settings.theme;if(t==='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);applyScale()}
 let wl=null,wlT=null;const WAKE_MIN=5;
 async function wake(on){clearTimeout(wlT);try{const m=S.settings.wake;
   if(on&&m!=='off'&&'wakeLock' in navigator){if(!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}
@@ -1157,14 +1166,13 @@ const A={
   setIn(v){S.settings.inputMode=v;clearEd();save();render()},
   setTheme(v){S.settings.theme=v;applyTheme();save();render()},
   setFont(v){S.settings.font=v;applyTheme();save();render()},
+  setScale(v){S.settings.scale=v;applyScale();save();render()},
   tile(v){const [grp,k]=v.split(':'),arr=S.settings[grp],max=0,i=arr.indexOf(k);
     if(i>=0)arr.splice(i,1);else arr.push(k);save();render()},
   resetTiles(){S.settings.tiles=defs().tiles;save();render()},
   setWake(v){S.settings.wake=v;save();wake(isPlay());render()},
   exp(){ui.modal={type:'export'};render()},
   copy(){const t=document.getElementById('expta');t.select();try{navigator.clipboard.writeText(t.value).then(()=>toast('In die Zwischenablage kopiert.'),()=>toast('Der Text ist markiert. Bitte manuell kopieren.'))}catch(e){toast('Der Text ist markiert. Bitte manuell kopieren.')}},
-  dl(){try{const b=new Blob([JSON.stringify(S)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a'),d=new Date();
-    a.href=u;a.download=`x01k-sicherung-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Sicherung gespeichert.')}catch(e){toast('Speichern nicht möglich. Bitte den Text kopieren.')}},
   imp(){ui.modal={type:'import'};render()},
   doImp(){let d;try{d=JSON.parse(document.getElementById('impta').value)}catch(e){toast('Das ist kein gültiger Export-Text.');return}
     if(!d||!Array.isArray(d.players)||!Array.isArray(d.games)){toast('Der Text enthält keine X01k-Daten.');return}
@@ -1173,13 +1181,10 @@ const A={
   wipe(){confirmM('Alle Daten löschen?','Spieler, Challenges, Matches und Statistiken werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.','Alles löschen',()=>{S={v:1,players:[],games:[],matches:[],settings:defs()};applyTheme();save()})}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=A[el.dataset.a];if(f)f(el.dataset.v,el)});
-document.addEventListener('change',e=>{if(e.target.id!=='impfile'||!e.target.files[0])return;const r=new FileReader();r.onload=()=>{const t=document.getElementById('impta');if(t)t.value=r.result;A.doImp()};r.readAsText(e.target.files[0])});
 document.addEventListener('keydown',e=>{if(ui.modal&&ui.modal.type==='pstat'){if(e.key==='ArrowLeft')return A.pnav(-1);if(e.key==='ArrowRight')return A.pnav(1);if(e.key==='Escape')return A.closeM()}if(e.key!=='Enter')return;if(e.target.id==='np')A.addP();if(e.target.id==='pnew')A.pNew();if(e.target.id==='ngname')A.ngAdd();if(e.target.id==='vnname')A.vnAdd()});
 
 (async()=>{await DB.open();const st=await loadAll();
-  if(st&&Array.isArray(st.players))S=st;if(!Array.isArray(S.matches))S.matches=[];S.settings=normSet(S.settings);applyTheme();render();
-  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+  if(st&&Array.isArray(st.players))S=st;if(!Array.isArray(S.matches))S.matches=[];S.settings=normSet(S.settings);applyTheme();render()})();
 </script>
 </body>
 </html>
