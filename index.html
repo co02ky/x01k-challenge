@@ -155,13 +155,29 @@ textarea{width:100%;min-height:11rem;font:.8rem/1.35 ui-monospace,Consolas,monos
 .slots .sl.sel{background:var(--green-soft);border-bottom:3px solid var(--green);border-radius:4px 4px 0 0}
 .slots em{font-style:normal;color:var(--green);min-width:2em;text-align:right}
 .tot{font-family:var(--cond);font-weight:700;font-size:clamp(1.8rem,3.5vw,2.4rem);line-height:1}
+/* Schmale Bildschirme: Spielerleiste in eigene Zeile, damit alle Namen sichtbar bleiben */
+@media (max-width:600px),(orientation:portrait) and (max-width:900px){.gbar{flex-wrap:wrap}.gbar .chips{order:5;flex-basis:100%}}
+/* Versus: Punkteverlauf des Legs nur auf Tablets und großen Bildschirmen, auf Handys bleibt nur die Kopfzeile */
+@media (max-width:640px),(max-height:560px){.vst .chalk,.vst .vlog{display:none}.vsth{margin-bottom:0}}
+/* Flache Bildschirme (Handy quer): Statusfeld kompakter */
+@media (max-height:560px){.status{min-height:auto}.scored .big{font-size:4.2rem}}
 @media (max-width:820px),(orientation:portrait),(max-height:560px){
   .board{grid-template-columns:1fr 1fr;grid-template-rows:auto;grid-template-areas:"st st" "sl sr" "pd pd"}
   .board.few{grid-template-areas:"st st" "sl sr" "pd pd"}
   .side{grid-template-rows:none;align-content:start}
+  .side,.tslot{min-height:auto}
   .tslot{contain:none;overflow:visible}
   .tile{height:auto}
   .pad{grid-template-rows:5rem repeat(5,3.4rem)}
+}
+/* Hochformat auf Tablets und großen Bildschirmen: ohne Scrollen, Kacheln werden wie im Querformat in ihren Platz eingepasst */
+@media (orientation:portrait) and (min-width:600px) and (min-height:900px){
+  .board{grid-template-rows:auto minmax(0,1fr) auto}
+  .side{grid-template-rows:repeat(var(--rows,2),minmax(0,1fr));align-content:stretch}
+  .side,.tslot{min-height:0}
+  .tslot{contain:size;overflow:hidden}
+  .tile{height:100%}
+  .status{min-height:0}
 }
 
 /* Stats */
@@ -212,6 +228,9 @@ h3.lab{font-size:1rem;margin:.9rem 0 .4rem}
 .vp.pa{grid-area:pa}.vp.pb{grid-area:pb}
 .vp header{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.35rem .7rem;background:var(--surface2);font-family:var(--cond);font-weight:600;font-size:var(--kfs)}
 .vp header .vn{margin-right:auto}
+.mod .st thead th,.mod .st td:first-child{white-space:normal}
+@media (max-width:520px){.mod .st th,.mod .st td{padding:.35rem .5rem}}
+.vp.cur .tname{color:#fff}.vp dt .tname{color:inherit}
 .vp header .dran{font-weight:500}
 .vp.cur{border:2px solid var(--green);background:var(--green-soft)}
 .vp.cur header{background:var(--green);color:#fff}
@@ -252,6 +271,7 @@ h3.lab{font-size:1rem;margin:.9rem 0 .4rem}
 .vmsc{font-family:var(--cond);font-size:1.6rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:baseline}
 .wtag{font-size:.72rem;font-weight:600;padding:.1rem .45rem;border-radius:4px;background:var(--green-soft);color:var(--green)}
 @media (max-width:820px),(orientation:portrait),(max-height:560px){
+  .vboard .vp,.vboard .vcol{min-height:auto;overflow:visible}
   .vboard{grid-template-columns:1fr 1fr;grid-template-rows:auto;grid-template-areas:"st st" "pa pb" "pd pd"}
   .vbig{font-size:3.6rem}
   .vboard .pad{grid-template-rows:5rem repeat(5,3.4rem)}
@@ -331,7 +351,7 @@ const DB={db:null,
 const TARGETS=[10100,50100,101000,201000,301000,401000,501000];
 const isEx=t=>t%1000!==0;
 const BAD=[163,166,169,172,173,175,176,178,179];
-const DEF={vs:{mode:'501',form:'single',in:'straight',out:'double',variant:'standard',legs:5,sets:0,fixed:false},inputMode:'darts',theme:'system',font:'m',tiles:['avg','darts','avg100','score','s90','s130','s180'],wake:'idle',scale:'auto'};
+const DEF={vs:{mode:'501',form:'single',in:'straight',out:'double',variant:'standard',legs:5,sets:0,fixed:false},inputMode:'darts',theme:'system',font:'m',tiles:['avg','darts','avg100','score','s90','s130','s180'],wake:'idle',scale:'auto',orient:'auto'};
 const defs=()=>JSON.parse(JSON.stringify(DEF));
 const normSet=s=>{s=s||{};const o={...defs(),...s};o.vs={...defs().vs,...(s.vs||{})};if(!s.tiles&&Array.isArray(s.tiles12))o.tiles=[...s.tiles12];delete o.tiles12;delete o.tiles34;if(o.wake===true)o.wake='idle';if(o.wake===false)o.wake='off';return o};
 let S={v:1,players:[],games:[],matches:[],settings:defs()};
@@ -683,14 +703,14 @@ function vVsGame(){
   const agg=m.players.map(id=>vCalc(id,'all',[0,8.64e15],m.id));
   const avgM=i=>{const a=agg[i];return x?(a.xd?f1(a.xs/a.xd*3):'–'):(a.cd?f2(a.marks/a.cd*3):'–')};
   const panel=(si,cls)=>{const p=show[si],c=psi===si,won=fin&&m.winner===si;let rows;
-    if(m.teams)rows=[...sideMem(m,si).map(i=>[`${i===pi?'› ':''}${esc(pname(m.players[i]))}`,avgM(i),i===pi?'cm':'']),['Darts im Leg',fi(p.darts)],['Letzte',p.last==null?'–':p.last]];
+    if(m.teams)rows=[...sideMem(m,si).map(i=>[`<button class="tname" data-a="vpst" data-v="${i}">${i===pi?'› ':''}${esc(pname(m.players[i]))}</button>`,avgM(i),i===pi?'cm':'']),['Darts im Leg',fi(p.darts)],['Letzte',p.last==null?'–':p.last]];
     else{const q=Q[si],a=agg[si];
       const coT=a.dad?`${fp(a.coN/a.dad)} (${a.coN}/${a.dad})`:'–';
       rows=many?(x?(n<=4?[['AVG Match',avgM(si)],['AVG Leg',q.darts?f1(q.score/q.darts*3):'–'],['First-9-AVG',a.f9d?f1(a.f9s/a.f9d*3):'–'],['Letzte',q.last==null?'–':q.last],['180er',fi(a.s180)],['Checkout',coT]]:[['AVG Match',avgM(si)],['AVG Leg',q.darts?f1(q.score/q.darts*3):'–'],['Letzte',q.last==null?'–':q.last]]):[['MPR Leg',q.darts?f2(q.marks/q.darts*3):'–'],['Letzte',q.last==null?'–':q.last+' Marks']])
       :x?[['AVG Match',avgM(si)],['AVG Leg',q.darts?f1(q.score/q.darts*3):'–'],['First-9-AVG',a.f9d?f1(a.f9s/a.f9d*3):'–'],['Darts im Leg',fi(q.darts)],['Letzte',q.last==null?'–':q.last],['Höchste',a.xv?fi(a.hi):'–'],['100+',fi(a.s100)],['140+',fi(a.s140)],['180er',fi(a.s180)],['Checkout',coT],['Höchstes Finish',a.coN?fi(a.hf):'–'],['Bestes Leg',a.bl!=null?fi(a.bl)+' Darts':'–']]
         :[['MPR Match',avgM(si)],['MPR Leg',q.darts?f2(q.marks/q.darts*3):'–'],['Darts im Leg',fi(q.darts)],['Letzte',q.last==null?'–':q.last+' Marks']]}
     const lg=m.sets?ms.legs[si]:ms.tot[si];
-    return `<article class="vp ${cls} ${many?'sm':''} ${c?'cur':''}"><header><span class="vn">${c?'› ':''}${esc(sideName(m,si))}</span>${c?'<span class="dran">ist dran</span>':''}${won?'<span class="dran">gewinnt</span>':''}${L.starter===si&&!fin?'<span class="anw" title="Anwurf in diesem Leg">Anwurf</span>':''}${x&&!p.inn?'<span class="tag">Double-In offen</span>':''}</header>
+    return `<article class="vp ${cls} ${many?'sm':''} ${c?'cur':''}"><header><span class="vn">${m.teams?`${c?'› ':''}${esc(sideName(m,si))}`:`<button class="tname" data-a="vpst" data-v="${si}">${c?'› ':''}${esc(sideName(m,si))}</button>`}</span>${c?'<span class="dran">ist dran</span>':''}${won?'<span class="dran">gewinnt</span>':''}${L.starter===si&&!fin?'<span class="anw" title="Anwurf in diesem Leg">Anwurf</span>':''}${x&&!p.inn?'<span class="tag">Double-In offen</span>':''}</header>
       <div class="vbig">${x?p.rest:p.pts}</div><div class="vbl">${x?'Rest':'Punkte'}</div>
       ${m.sets||m.legsBo>1?`<div class="vlg">${m.sets?`<span><b>${ms.sets[si]}</b> ${ms.sets[si]===1?'Satz':'Sätze'}</span>`:''}${m.legsBo>1?`<span><b>${lg}</b> ${lg===1?'Leg':'Legs'}</span>`:''}</div>`:''}
       ${m.teams?'<div class="vmh">AVG im Match</div>':''}<dl>${rows.map(([l,v,c2])=>`<dt class="${c2||''}">${l}</dt><dd class="${c2||''}">${v}</dd>`).join('')}</dl></article>`};
@@ -958,6 +978,8 @@ function vSettings(){
       <h3>Größe der Bedienelemente</h3>${radio('sc','auto',s.scale,'automatisch an die Bildschirmgröße anpassen','setScale')}${radio('sc','off',s.scale,'feste Größe','setScale')}
       <p class="muted small"><span id="scaleinfo">${scaleInfo()}</span>. 100 % entspricht einem Tablet mit 1280 × 800 px. Auf Handys wird bis 85 % verkleinert, auf großen Bildschirmen bis 250 % vergrößert.</p>
       <h3>Schriftgröße (zusätzlich zur Bildschirmanpassung)</h3>${radio('fs','s',s.font,'Klein','setFont')}${radio('fs','m',s.font,'Normal','setFont')}${radio('fs','l',s.font,'Groß','setFont')}${radio('fs','xl',s.font,'Sehr groß','setFont')}
+      <h3>Bildschirmausrichtung</h3>${radio('or','auto',s.orient,'automatisch (dreht mit dem Gerät)','setOrient')}${radio('or','landscape',s.orient,'immer Querformat','setOrient')}${radio('or','portrait',s.orient,'immer Hochformat','setOrient')}
+      <p class="muted small">Das Layout stellt sich bei jeder Drehung selbst um. Eine feste Ausrichtung greift nur in der installierten App (Start über den Startbildschirm), im Browser bestimmt das Gerät.</p>
       <h3>Bildschirm während der Challenge wach halten</h3>${radio('wk','idle',s.wake,'bis 5 Minuten nach der letzten Eingabe (akkuschonend)','setWake')}${radio('wk','always',s.wake,'immer','setWake')}${radio('wk','off',s.wake,'nie (es gilt der Bildschirm-Timeout von Android)','setWake')}</section>
     <section class="set"><h2>Spielerkacheln in der Spielansicht</h2>
       <h3>Kennzahlen in den Kacheln (${s.tiles.length} gewählt)</h3><div class="checks">${checks('tiles')}</div>
@@ -986,11 +1008,19 @@ function vModal(){const m=ui.modal;if(!m)return '';let h='';
     <h2>Aus der Spielerdatenbank hinzufügen</h2>${avail.length?`<div class="psel">${avail.map(p=>`<button data-a="pAdd" data-v="${p.id}" ${full?'disabled':''}><span class="no">+</span>${esc(p.name)}</button>`).join('')}</div>`:'<p class="muted">Alle Spieler aus der Datenbank sind bereits dabei.</p>'}
     <div class="addp"><input type="text" id="pnew" placeholder="Neuen Spieler anlegen und hinzufügen" maxlength="24" aria-label="Name des neuen Spielers" ${full?'disabled':''}><button class="btn" data-a="pNew" ${full?'disabled':''}>Anlegen</button></div>
     ${full?'<p class="muted small">Alle 8 Plätze sind belegt. Zum Hinzufügen zuerst einen Spieler entfernen.</p>':''}`}
+  else if(m.type==='vpstat'){const mm=vm(),i=m.idx,pid=mm.players[i],x=mm.mode!=='cricket',mode=String(mm.mode),si=sideOf(mm,i);
+    const rs=[vCalc(pid,'all',[0,8.64e15],mm.id),vCalc(pid,mode,[0,8.64e15])];
+    const RW=VROWS.filter(rw=>{const c=vRowCat(rw);return !c||(c==='c')===!x});
+    const body=RW.map(rw=>rw[0]==='g'?`<tr class="grp"><td colspan="3">${rw[1]}</td></tr>`:`<tr><td>${rw[0]}</td>${rs.map(r=>`<td>${rw[2](rw[1](r))}</td>`).join('')}</tr>`).join('');
+    const L=curLeg(mm),st=mm.finished?(mm.winner===si?'Sieger':'Match beendet'):(cur(mm,L)===i?'am Wurf':'wartet');
+    h=`<button class="x" data-a="closeM" aria-label="Schließen">×</button><div class="pshead"><button class="arr" data-a="vpnav" data-v="-1" aria-label="Vorheriger Spieler">‹</button><h2>${esc(pname(pid))}</h2><button class="arr" data-a="vpnav" data-v="1" aria-label="Nächster Spieler">›</button></div>
+    <p class="psub muted small">Spieler ${i+1} von ${mm.players.length}${mm.teams?`, Team ${si+1}`:''} – ${st}</p>
+    <div class="tblwrap"><table class="st"><thead><tr><th></th><th>Dieses Match</th><th>Alle ${esc(mTitle(mm))}-Matches</th></tr></thead><tbody>${body}</tbody></table></div>`}
   else if(m.type==='vleg'||m.type==='vwin')h=vModalHtml(m);
   else if(m.type==='vsin')h=vSumModal(m);
   else if(m.type==='export')h=`<h2>Daten exportieren</h2><p class="muted small">Im Prototyp als Text zum Kopieren. In der installierten App wird daraus ein Datei-Download.</p><textarea id="expta" readonly>${esc(JSON.stringify(S))}</textarea><div class="acts"><button class="btn" data-a="closeM">Schließen</button><button class="btn pri" data-a="copy">Kopieren</button></div>`;
   else if(m.type==='import')h=`<h2>Daten importieren</h2><p class="muted small">Exportierten Text hier einfügen. Die vorhandenen Daten werden ersetzt.</p><textarea id="impta"></textarea><div class="acts"><button class="btn" data-a="closeM">Abbrechen</button><button class="btn pri" data-a="doImp">Importieren</button></div>`;
-  return `<div class="ov"><div class="mod ${m.type==='pstat'||m.type==='parts'?'wide':''}" role="dialog" aria-modal="true">${h}</div></div>`}
+  return `<div class="ov"><div class="mod ${m.type==='pstat'||m.type==='vpstat'||m.type==='parts'?'wide':''}" role="dialog" aria-modal="true">${h}</div></div>`}
 
 /* ---------- Rendern ---------- */
 const $app=document.getElementById('app');let lastScr=null;const isPlay=()=>ui.screen==='game'||ui.screen==='vgame';
@@ -1019,6 +1049,11 @@ function onResize(){cancelAnimationFrame(scRaf);scRaf=requestAnimationFrame(()=>
   applyScale();if(ui.screen==='game')fitTiles()})}
 window.addEventListener('resize',onResize);
 document.addEventListener('focusout',onResize);
+if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',onResize);
+/* Ausrichtung: automatisch = Sperre lösen (folgt Gerät und Manifest "any"), sonst Quer- oder Hochformat sperren */
+async function applyOrient(manual){const o=screen.orientation,m=S.settings.orient||'auto';if(!o)return;
+  try{if(m==='auto'){if(o.unlock)o.unlock()}else await o.lock(m)}
+  catch(e){if(manual)toast('Feste Ausrichtung ist nur in der installierten App möglich. Hier gilt die Drehung des Geräts.')}}
 if(document.fonts)document.fonts.ready.then(()=>{fitKey='';if(ui.screen==='game')fitTiles()});
 function render(){
   const keep=lastScr===ui.screen,sc=[...$app.querySelectorAll('.body,.board,.vboard,.mod')].map(e=>e.scrollTop);
@@ -1120,6 +1155,8 @@ const A={
   ci(k){const sc=ui.modal.score,g=game();ui.modal=null;pushVisit(g,{p:g.cur,t:Date.now(),m:'s',d:null,s:sc,n:3,pre:+k-1,ci:true,miss:0})},
   closeM(){ui.modal=null;render()},
   pst(id){ui.modal={type:'pstat',pid:id};render()},
+  vpst(i){ui.modal={type:'vpstat',idx:+i};render()},
+  vpnav(d){const n=vm().players.length;ui.modal.idx=(ui.modal.idx+(+d)+n)%n;render()},
   parts(){ui.modal={type:'parts'};render()},
   pRem(id){const g=game();if(g.parts.length<=1){toast('Mindestens ein Spieler muss in der Challenge bleiben.');return}
     g.active=g.active.filter(x=>x!==id);if(g.cur===id){clearEd();advance(g);if(g.cur===id)g.cur=null}g.parts=g.parts.filter(x=>x!==id);save();render()},
@@ -1167,6 +1204,7 @@ const A={
   setTheme(v){S.settings.theme=v;applyTheme();save();render()},
   setFont(v){S.settings.font=v;applyTheme();save();render()},
   setScale(v){S.settings.scale=v;applyScale();save();render()},
+  setOrient(v){S.settings.orient=v;save();render();applyOrient(true)},
   tile(v){const [grp,k]=v.split(':'),arr=S.settings[grp],max=0,i=arr.indexOf(k);
     if(i>=0)arr.splice(i,1);else arr.push(k);save();render()},
   resetTiles(){S.settings.tiles=defs().tiles;save();render()},
@@ -1181,10 +1219,10 @@ const A={
   wipe(){confirmM('Alle Daten löschen?','Spieler, Challenges, Matches und Statistiken werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.','Alles löschen',()=>{S={v:1,players:[],games:[],matches:[],settings:defs()};applyTheme();save()})}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=A[el.dataset.a];if(f)f(el.dataset.v,el)});
-document.addEventListener('keydown',e=>{if(ui.modal&&ui.modal.type==='pstat'){if(e.key==='ArrowLeft')return A.pnav(-1);if(e.key==='ArrowRight')return A.pnav(1);if(e.key==='Escape')return A.closeM()}if(e.key!=='Enter')return;if(e.target.id==='np')A.addP();if(e.target.id==='pnew')A.pNew();if(e.target.id==='ngname')A.ngAdd();if(e.target.id==='vnname')A.vnAdd()});
+document.addEventListener('keydown',e=>{if(ui.modal&&(ui.modal.type==='pstat'||ui.modal.type==='vpstat')){const nv=ui.modal.type==='pstat'?A.pnav:A.vpnav;if(e.key==='ArrowLeft')return nv(-1);if(e.key==='ArrowRight')return nv(1);if(e.key==='Escape')return A.closeM()}if(e.key!=='Enter')return;if(e.target.id==='np')A.addP();if(e.target.id==='pnew')A.pNew();if(e.target.id==='ngname')A.ngAdd();if(e.target.id==='vnname')A.vnAdd()});
 
 (async()=>{await DB.open();const st=await loadAll();
-  if(st&&Array.isArray(st.players))S=st;if(!Array.isArray(S.matches))S.matches=[];S.settings=normSet(S.settings);applyTheme();render()})();
+  if(st&&Array.isArray(st.players))S=st;if(!Array.isArray(S.matches))S.matches=[];S.settings=normSet(S.settings);applyTheme();applyOrient(false);render()})();
 </script>
 </body>
 </html>
