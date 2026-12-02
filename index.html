@@ -374,8 +374,10 @@ h3.lab{font-size:1rem;margin:.9rem 0 .4rem}
 .ckl.nock{padding-left:1.75rem;cursor:default}
 .tile header .dran{margin-right:auto;font-weight:500}
 /* Hinweis auf ausgeblendete Kennzahlen */
-.edbar{display:flex;justify-content:flex-end;margin-top:.75rem}
-.edhint{margin:.75rem 0 0}
+.grph{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.edbtn{flex:none;border:1px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:6px;padding:.15rem .6rem;font-size:.82rem;font-weight:600}
+.edbtn.on{background:#fff;color:var(--green);border-color:#fff}
+.st tr.edrow td{white-space:normal;text-align:left;font-size:.82rem;color:var(--muted);background:var(--green-soft)}
 .vp.sm header{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}.vp.sm header .vn{min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* Sortierbare Kennzahl-Liste in den Einstellungen */
 .stl{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -1119,10 +1121,11 @@ function vSettings(){
   </div></div></div>`}
 
 /* Zeilen fürs Spieler-Pop-up: erst die angezeigten (in ihrer Reihenfolge), dann die übrigen; Häkchen nur beim Editieren */
-const editBar=(on,txt)=>`${on?`<p class="muted small edhint">${txt}</p>`:''}<div class="edbar"><button class="btn sm ${on?'pri':''}" data-a="stEdit" aria-pressed="${on}">${on?'Fertig':'Editieren'}</button></div>`;
-function statRows(md,val,edit){const sel=S.settings.stats[md],rest=Object.keys(CAT[md]).filter(k=>!sel.includes(k));
+const edBtn=on=>`<button class="edbtn ${on?'on':''}" data-a="stEdit" aria-pressed="${on}">${on?'Fertig':'Editieren'}</button>`;
+function statRows(md,val,edit,hint){const sel=S.settings.stats[md],rest=Object.keys(CAT[md]).filter(k=>!sel.includes(k));
   const tr=(k,on)=>`<tr><td>${edit?`<label class="ckl"><input type="checkbox" ${on?'checked':''} data-a="stTog" data-v="${md}:${k}">${CAT[md][k].l}</label>`:CAT[md][k].l}</td><td>${val(k)}</td></tr>`;
-  return (sel.length?`<tr class="grp"><td colspan="2">In der Spielansicht</td></tr>${sel.map(k=>tr(k,true)).join('')}`:'')+(rest.length?`<tr class="grp"><td colspan="2">Weitere Kennzahlen</td></tr>${rest.map(k=>tr(k,false)).join('')}`:'')}
+  const grp=(t,first)=>`<tr class="grp"><td colspan="2"><div class="grph"><span>${t}</span>${first?edBtn(edit):''}</div></td></tr>${first&&edit&&hint?`<tr class="edrow"><td colspan="2">${hint}</td></tr>`:''}`;
+  return (sel.length?grp('In der Spielansicht',true)+sel.map(k=>tr(k,true)).join(''):'')+(rest.length?grp('Weitere Kennzahlen',!sel.length)+rest.map(k=>tr(k,false)).join(''):'')}
 function vModal(){const m=ui.modal;if(!m)return '';let h='';
   if(m.type==='confirm')h=`<h2>${esc(m.title)}</h2><p>${esc(m.text)}</p><div class="acts"><button class="btn" data-a="closeM">Abbrechen</button><button class="btn pri" data-a="yes">${esc(m.label)}</button></div>`;
   else if(m.type==='checkin'){const g=game();h=`<h2>Double-In mit ${m.score} Punkten</h2><p>Mit welchem Dart hat ${esc(pname(g.cur))} das Double getroffen? Die Darts davor zählen nicht.</p><div class="cibtns">${[1,2,3].map(k=>`<button data-a="ci" data-v="${k}">${k}. Dart</button>`).join('')}</div><div class="acts"><button class="btn" data-a="closeM">Abbrechen</button></div>`}
@@ -1130,8 +1133,8 @@ function vModal(){const m=ui.modal;if(!m)return '';let h='';
   else if(m.type==='pstat'){const g=game(),G=gameAgg(g),a=G.per[m.pid]||acc(),r=calc(m.pid,'all',[0,8.64e15],g.id),i=g.parts.indexOf(m.pid);
     const st=(g.active.includes(m.pid)?(g.cur===m.pid&&!g.finished?'am Wurf':'aktiv'):'inaktiv')+(a.inn?'':', Double-In offen');
     const ON=S.settings.stats.ch;
-    const ed=!!m.edit,body=statRows('ch',k=>CAT.ch[k].f(a,G),ed)+`<tr class="grp"><td colspan="2">Sonstiges</td></tr><tr><td>${ed?'<span class="ckl nock">Spielzeit</span>':'Spielzeit'}</td><td>${fhms(r.dur)}</td></tr>`;
-    h=`<button class="x" data-a="closeM" aria-label="Schließen">×</button><div class="pshead"><button class="arr" data-a="pnav" data-v="-1" aria-label="Vorheriger Spieler">‹</button><h2>${esc(pname(m.pid))}</h2><button class="arr" data-a="pnav" data-v="1" aria-label="Nächster Spieler">›</button></div><p class="psub muted small">Spieler ${i+1} von ${g.parts.length} – ${st}</p><div class="tblwrap"><table class="st"><tbody>${body}</tbody></table></div>${editBar(ed,'Häkchen = Kennzahl in der Spielansicht anzeigen (gilt für alle Spieler). Neue Kennzahlen kommen ans Ende der Liste; die Reihenfolge lässt sich in den Einstellungen ändern.')}`}
+    const ed=!!m.edit,body=statRows('ch',k=>CAT.ch[k].f(a,G),ed,'Häkchen = Kennzahl in der Spielansicht anzeigen (gilt für alle Spieler). Neue Kennzahlen kommen ans Ende der Liste; die Reihenfolge lässt sich in den Einstellungen ändern.')+`<tr class="grp"><td colspan="2">Sonstiges</td></tr><tr><td>${ed?'<span class="ckl nock">Spielzeit</span>':'Spielzeit'}</td><td>${fhms(r.dur)}</td></tr>`;
+    h=`<button class="x" data-a="closeM" aria-label="Schließen">×</button><div class="pshead"><button class="arr" data-a="pnav" data-v="-1" aria-label="Vorheriger Spieler">‹</button><h2>${esc(pname(m.pid))}</h2><button class="arr" data-a="pnav" data-v="1" aria-label="Nächster Spieler">›</button></div><p class="psub muted small">Spieler ${i+1} von ${g.parts.length} – ${st}</p><div class="tblwrap"><table class="st"><tbody>${body}</tbody></table></div>`}
   else if(m.type==='parts'){const g=game(),G=gameAgg(g),full=g.parts.length>=8,avail=S.players.filter(p=>!p.archived&&!g.parts.includes(p.id)).sort(byName);
     h=`<button class="x" data-a="closeM" aria-label="Schließen">×</button><h2>Spieler der Challenge</h2><p class="muted small">${g.parts.length} von 8 Plätzen belegt. Die Reihenfolge ist die Wurfreihenfolge. Entfernte Spieler behalten ihre bisherigen Würfe in der Challenge.</p>
     <div class="list">${g.parts.map((p,i)=>{const a=G.per[p];return `<div class="row"><span class="no">${i+1}</span><span class="grow">${esc(pname(p))} <span class="muted small">${g.active.includes(p)?'aktiv':'inaktiv'}${a&&a.darts?', '+fi(a.darts)+' Darts':''}</span></span><button class="btn dan sm" data-a="pRem" data-v="${p}">Entfernen</button></div>`}).join('')}</div>
@@ -1146,9 +1149,9 @@ function vModal(){const m=ui.modal;if(!m)return '';let h='';
     const md=x?'x':'c',lr=legRun(mm,L),ctx={a:rs[0],q:lr.Q[i],d:x?vDarts(mm,i):null};
     h=`<button class="x" data-a="closeM" aria-label="Schließen">×</button><div class="pshead"><button class="arr" data-a="vpnav" data-v="-1" aria-label="Vorheriger Spieler">‹</button><h2>${esc(pname(pid))}</h2><button class="arr" data-a="vpnav" data-v="1" aria-label="Nächster Spieler">›</button></div>
     <p class="psub muted small">Spieler ${i+1} von ${mm.players.length}${mm.teams?`, Team ${si+1}`:''} – ${st}</p>
-    <div class="tblwrap" style="margin-bottom:1rem"><table class="st"><tbody>${statRows(md,k=>CAT[md][k].f(ctx),!!m.edit)}</tbody></table></div>
+    <div class="tblwrap" style="margin-bottom:1rem"><table class="st"><tbody>${statRows(md,k=>CAT[md][k].f(ctx),!!m.edit,`Häkchen = Kennzahl in der Spielansicht anzeigen (gilt für alle ${x?'X01':'Cricket'}-Matches). Neue Kennzahlen kommen ans Ende der Liste; die Reihenfolge lässt sich in den Einstellungen ändern.${mm.teams?' In Team-Matches zeigt die Spielansicht je Spieler nur den AVG.':''}`)}</tbody></table></div>
     <h2 style="margin:0 0 .5rem;font-size:1.2rem">Vergleich</h2>
-    <div class="tblwrap"><table class="st"><thead><tr><th></th><th>Dieses Match</th><th>Alle ${esc(mTitle(mm))}-Matches</th></tr></thead><tbody>${body}</tbody></table></div>${editBar(!!m.edit,`Häkchen = Kennzahl in der Spielansicht anzeigen (gilt für alle ${x?'X01':'Cricket'}-Matches). Neue Kennzahlen kommen ans Ende der Liste; die Reihenfolge lässt sich in den Einstellungen ändern.${mm.teams?' In Team-Matches zeigt die Spielansicht je Spieler nur den AVG.':''}`)}`}
+    <div class="tblwrap"><table class="st"><thead><tr><th></th><th>Dieses Match</th><th>Alle ${esc(mTitle(mm))}-Matches</th></tr></thead><tbody>${body}</tbody></table></div>`}
   else if(m.type==='vlogm')h=vLogModal(m);
   else if(m.type==='vleg'||m.type==='vwin')h=vModalHtml(m);
   else if(m.type==='vsin')h=vSumModal(m);
