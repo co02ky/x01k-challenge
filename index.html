@@ -4,10 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>X01k-Challenge</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#123d25">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <style>
+/* Schriften liegen im Repo unter ./fonts (offline verfügbar). Fehlen sie, lädt die App sie von Google Fonts nach. */
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(./fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(./fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(./fonts/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(./fonts/barlow-condensed-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(./fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(./fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
 :root{
   --bg:#ece4cf; --surface:#faf6ec; --surface2:#e2d7bb; --key:#f4eddc; --ink:#1c201d; --muted:#5d5f55; --line:#c9bc98;
   --green:#16703c; --green-soft:#d3e7d4; --red:#b22a26; --red-soft:#f3d9d4;
@@ -348,10 +358,15 @@ h3.lab{font-size:1rem;margin:.9rem 0 .4rem}
 #toast{background:var(--ink);color:var(--bg);padding:.65rem 1rem;border-radius:8px;max-width:32.5rem;opacity:0;transition:opacity .2s}
 #toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
+#updwrap{position:fixed;left:50%;top:calc(.45rem + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:40;display:flex;border-radius:999px;background:var(--green);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.3);max-width:calc(100% - 1rem)}
+#updwrap[hidden]{display:none}
+#updwrap button{border:0;background:none;color:inherit;font-weight:600;padding:.75rem 1.2rem}
+#updwrap #updx{padding:.75rem 1rem .75rem .4rem;font-size:1.3rem;line-height:1;opacity:.85}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div id="updwrap" hidden><button id="updbar" type="button">Neue Version verfügbar – tippen zum Aktualisieren</button><button id="updx" type="button" aria-label="Später">×</button></div>
 <div id="toastwrap"><div id="toast" role="status" aria-live="polite"></div></div>
 <script>
 'use strict';
@@ -1244,6 +1259,27 @@ const A={
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=A[el.dataset.a];if(f)f(el.dataset.v,el)});
 document.addEventListener('keydown',e=>{if(ui.modal&&['pstat','vpstat','vlogm'].includes(ui.modal.type)){const nv={pstat:A.pnav,vpstat:A.vpnav,vlogm:A.vlnav}[ui.modal.type];if(e.key==='ArrowLeft')return nv(-1);if(e.key==='ArrowRight')return nv(1);if(e.key==='Escape')return A.closeM()}if(e.key!=='Enter')return;if(e.target.id==='np')A.addP();if(e.target.id==='pnew')A.pNew();if(e.target.id==='ngname')A.ngAdd();if(e.target.id==='vnname')A.vnAdd()});
+
+/* ---------- Schriften: lokale Dateien, sonst Google Fonts ---------- */
+if(document.fonts){const gf=()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap';document.head.appendChild(l);l.onload=()=>{fitKey='';if(ui.screen==='game')fitTiles()}};
+  document.fonts.load('600 1em "Barlow Condensed"').then(f=>{if(!f.length)gf()},gf)}
+
+/* ---------- Updates: Hinweis „Neue Version verfügbar“ ---------- */
+/* Der Service Worker meldet sich, wenn er eine geänderte index.html geladen hat oder selbst neu ist.
+   Tippen sichert den Spielstand und lädt die App neu. */
+const upd={wrap:document.getElementById('updwrap')};
+function showUpdate(){upd.wrap.hidden=false}
+document.getElementById('updx').addEventListener('click',()=>{upd.wrap.hidden=true});
+document.getElementById('updbar').addEventListener('click',async e=>{e.currentTarget.textContent='Wird aktualisiert …';clearTimeout(saveT);try{await flush()}catch(x){}location.reload()});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  const hadCtl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='update')showUpdate()});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl)showUpdate()});
+  navigator.serviceWorker.register('./sw.js').then(reg=>{
+    /* nachsehen: beim Start, alle 30 Minuten und wenn die App wieder in den Vordergrund kommt */
+    const check=()=>{if(!navigator.onLine)return;reg.update().catch(()=>{});fetch('./index.html',{cache:'no-cache'}).catch(()=>{})};
+    setTimeout(check,4000);setInterval(check,30*60000);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()})}).catch(()=>{})}
 
 (async()=>{await DB.open();const st=await loadAll();
   if(st&&Array.isArray(st.players))S=st;if(!Array.isArray(S.matches))S.matches=[];S.settings=normSet(S.settings);applyTheme();applyOrient(false);render()})();
