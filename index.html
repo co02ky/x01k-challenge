@@ -165,6 +165,11 @@ textarea{width:100%;min-height:11rem;font:.8rem/1.35 ui-monospace,Consolas,monos
 .slots .sl.sel{background:var(--green-soft);border-bottom:3px solid var(--green);border-radius:4px 4px 0 0}
 .slots em{font-style:normal;color:var(--green);min-width:2em;text-align:right}
 .tot{font-family:var(--cond);font-weight:700;font-size:clamp(1.8rem,3.5vw,2.4rem);line-height:1}
+/* Live-Vorschau: Werte inkl. der gerade eingetippten Darts bzw. Summe (noch nicht mit OK bestätigt) */
+.status .live{color:#ffe08a}
+.status .bar i.live{background:#ffe08a}
+.vbig.live{color:var(--green)}
+.vbig.live.bust{color:var(--red)}
 /* Schmale Bildschirme: Spielerleiste in eigene Zeile, damit alle Namen sichtbar bleiben */
 @media (max-width:600px),(orientation:portrait) and (max-width:900px){.gbar{flex-wrap:wrap}.gbar .chips{order:5;flex-basis:100%}}
 /* Spielansicht scrollt nie. Hochkant: Status, Kacheln, Tastatur untereinander. Was nicht passt, kürzt fitTiles()/fitVs(). */
@@ -791,8 +796,10 @@ function padVs(m,pv){
   const nums=[20,19,18,17,16,15].map(i=>`<button class="k" data-a="num" data-v="${i}">${i}</button>`).join('');
   return `<section class="pad crp" aria-label="Eingabe Cricket">${head}${nums}<button class="k" data-a="bull">Bull</button><button class="k s2" data-a="miss">Miss</button>${lastk}<button class="k clr s2" data-a="clr">CLR</button><button class="k ok s3" data-a="ok">OK</button></section>`}
 
-function padVsTotal(m,pv){const fin=!!m.finished,sd=pv.st.P[pv.si],name=esc(pname(m.players[pv.pi])),lv=vLastLabel(m);
-  const who=fin?'Match beendet':`${name} am Wurf, Rest ${sd.rest}${sd.inn?'':', Double-In offen'}`;
+/* Live-Vorschau bei 3-Dart-Summe: Rest nach der getippten Summe (null = noch nichts Sinnvolles getippt) */
+function vTotPrev(m,sd){const s=parseInt(ui.ed.total||'0',10);if(!(s>0&&s<=180))return null;const nr=sd.rest-s,bust=nr<0||(nr===1&&m.out!=='single');return {rest:bust?sd.rest:nr,inn:true,bust}}
+function padVsTotal(m,pv){const fin=!!m.finished,sd=pv.st.P[pv.si],name=esc(pname(m.players[pv.pi])),lv=vLastLabel(m),tp=fin?null:vTotPrev(m,sd);
+  const who=fin?'Match beendet':tp?(tp.bust?`${name}: Bust`:tp.rest===0?`${name}: Checkout!`:`${name}: Rest danach ${tp.rest}`):`${name} am Wurf, Rest ${sd.rest}${sd.inn?'':', Double-In offen'}`;
   const dig=[1,2,3,4,5,6,7,8,9,0].map(d=>`<button class="k" data-a="dig" data-v="${d}">${d}</button>`).join('');
   const q=[26,41,45,60,85,81,100,121,140,180].map(d=>`<button class="k q" data-a="quick" data-v="${d}">${d}</button>`).join('');
   return `<section class="pad" aria-label="Eingabe 3-Dart-Summe"><div class="disp wide"><span class="who">${who}</span><span class="tot">${ui.ed.total||'0'}</span></div>${dig}${q}
@@ -826,11 +833,13 @@ function vVsGame(){
   const agg=m.players.map(id=>vCalc(id,'all',[0,8.64e15],m.id));
   const avgM=i=>{const a=agg[i];return x?(a.xd?f1(a.xs/a.xd*3):'–'):(a.cd?f2(a.marks/a.cd*3):'–')};
   const panel=(si,cls)=>{const p=show[si],c=psi===si,won=fin&&m.winner===si;let rows;
+    /* X01: Rest und Double-In der Seite am Wurf schon mit den eingetippten Darts bzw. der getippten Summe anzeigen */
+    const lp=x&&c&&!fin?(vIn(m)==='darts'?(ui.ed.darts.length?{rest:pv.P[si].rest,inn:pv.P[si].inn,bust:pv.r.bust}:null):vTotPrev(m,p)):null,rest=lp?lp.rest:p.rest,inn=lp?lp.inn:p.inn;
     if(m.teams)rows=[...sideMem(m,si).map(i=>[`<button class="tname" data-a="vpst" data-v="${i}">${i===pi?'› ':''}${esc(pname(m.players[i]))}</button>`,avgM(i),i===pi?'cm':'']),['Darts im Leg',fi(p.darts)],['Letzte Aufnahme',p.last==null?'–':p.last]];
     else{const md=x?'x':'c',ctx={a:agg[si],q:Q[si],d:x?vDarts(m,si):null};rows=S.settings.stats[md].map(k=>[CAT[md][k].l,CAT[md][k].f(ctx)])}
     const lg=m.sets?ms.legs[si]:ms.tot[si];
-    return `<article class="vp ${cls} ${many?'sm':''} ${c?'cur':''} ${m.teams?'team':''}"><header><span class="vn">${m.teams?`${c?'› ':''}${esc(sideName(m,si))}`:`<button class="tname" data-a="vpst" data-v="${si}">${c?'› ':''}${esc(sideName(m,si))}</button>`}</span>${c?'<span class="dran">ist dran</span>':''}${won?'<span class="dran">gewinnt</span>':''}${L.starter===si&&!fin?'<span class="anw" title="Anwurf in diesem Leg">Anwurf</span>':''}${x&&!p.inn?'<span class="tag">Double-In offen</span>':''}</header>
-      ${x?`<button class="vbig vbtn" data-a="vlog" aria-label="Punkteverlauf des Legs anzeigen">${p.rest}</button>`:`<div class="vbig">${p.pts}</div>`}<div class="vbl">${x?'Rest <span class="vhint">· antippen für Verlauf</span>':'Punkte'}</div>
+    return `<article class="vp ${cls} ${many?'sm':''} ${c?'cur':''} ${m.teams?'team':''}"><header><span class="vn">${m.teams?`${c?'› ':''}${esc(sideName(m,si))}`:`<button class="tname" data-a="vpst" data-v="${si}">${c?'› ':''}${esc(sideName(m,si))}</button>`}</span>${c?'<span class="dran">ist dran</span>':''}${won?'<span class="dran">gewinnt</span>':''}${L.starter===si&&!fin?'<span class="anw" title="Anwurf in diesem Leg">Anwurf</span>':''}${x&&!inn?'<span class="tag">Double-In offen</span>':''}</header>
+      ${x?`<button class="vbig vbtn ${lp?'live':''} ${lp&&lp.bust?'bust':''}" data-a="vlog" aria-label="Punkteverlauf des Legs anzeigen">${rest}</button>`:`<div class="vbig">${p.pts}</div>`}<div class="vbl">${x?'Rest <span class="vhint">· antippen für Verlauf</span>':'Punkte'}</div>
       ${m.sets||m.legsBo>1?`<div class="vlg">${m.sets?`<span><b>${ms.sets[si]}</b> ${ms.sets[si]===1?'Satz':'Sätze'}</span>`:''}${m.legsBo>1?`<span><b>${lg}</b> ${lg===1?'Leg':'Legs'}</span>`:''}</div>`:''}
       ${m.teams?'<div class="vmh">AVG im Match</div>':''}<dl>${rows.map(([l,v,c2])=>`<dt class="${c2||''}">${l}</dt><dd class="${c2||''}">${v}</dd>`).join('')}</dl></article>`};
   const legLab=fin?'Match beendet':(m.sets?`Satz ${ms.setNo}, Leg ${ms.legNo}`:`Leg ${ms.legNo}`);
@@ -981,7 +990,7 @@ function padDarts(g){
   const ed=ui.ed,inB=g.cur?isIn(g,g.cur):true;let inn=inB,sum=0;
   const slots=[0,1,2].map(i=>{const d=ed.darts[i];if(!d)return `<span class="sl ${i===ed.darts.length&&ed.sel==null?'next':''}">&nbsp;</span>`;
     const c=inn||(d[1]===2&&d[0]>0);if(c){inn=true;sum+=d[0]*d[1]}return `<button class="sl ${c?'':'void'} ${ed.sel===i?'sel':''}" data-a="slot" data-v="${i}" aria-pressed="${ed.sel===i}" aria-label="Dart ${i+1} ändern">${dlabel(d)}</button>`}).join('');
-  const who=ed.sel!=null&&ed.darts[ed.sel]?`Dart ${ed.sel+1} ändern`:g.finished?'Challenge geschafft':g.cur?`${esc(pname(g.cur))} am Wurf${inB?'':' – Double-In offen'}`:'Kein Spieler aktiv';
+  const who=ed.sel!=null&&ed.darts[ed.sel]?`Dart ${ed.sel+1} ändern`:g.finished?'Challenge geschafft':!g.cur?'Kein Spieler aktiv':ed.darts.length?`${esc(pname(g.cur))}: Rest danach ${fi(Math.max(0,g.target-gTot(g)-sum))}${inn?'':' – Double-In offen'}`:`${esc(pname(g.cur))} am Wurf${inB?'':' – Double-In offen'}`;
   const lv=g.visits[g.visits.length-1];
   let nums='';for(let i=1;i<=20;i++)nums+=`<button class="k" data-a="num" data-v="${i}">${i}</button>`;
   return `<section class="pad" aria-label="Eingabe Dart für Dart">
@@ -995,7 +1004,8 @@ function padDarts(g){
 
 function padTotal(g){
   const inB=g.cur?isIn(g,g.cur):true,lv=g.visits[g.visits.length-1];
-  const who=g.finished?'Challenge geschafft':g.cur?`${esc(pname(g.cur))} am Wurf${inB?'':' – Double-In offen'}`:'Kein Spieler aktiv';
+  const ts=parseInt(ui.ed.total||'0',10),tok=ts>0&&ts<=180;
+  const who=g.finished?'Challenge geschafft':!g.cur?'Kein Spieler aktiv':tok?`${esc(pname(g.cur))}: Rest danach ${fi(Math.max(0,g.target-gTot(g)-ts))}`:`${esc(pname(g.cur))} am Wurf${inB?'':' – Double-In offen'}`;
   const dig=[1,2,3,4,5,6,7,8,9,0].map(d=>`<button class="k" data-a="dig" data-v="${d}">${d}</button>`).join('');
   const q=[26,41,45,60,85,81,100,121,140,180].map(d=>`<button class="k q" data-a="quick" data-v="${d}">${d}</button>`).join('');
   return `<section class="pad" aria-label="Eingabe 3-Dart-Score">
@@ -1014,10 +1024,12 @@ function vGame(){
     return `<div class="tslot"><article class="tile ${cur?'cur':''}"><header><button class="tname" data-a="pst" data-v="${p}">${cur?'› ':''}${esc(pname(p))}</button>${cur?'<span class="dran">ist dran</span>':''}${a.inn?'':'<span class="tag">Double-In offen</span>'}</header><dl>${keys.map(k=>`<dt>${CAT.ch[k].l}</dt><dd>${CAT.ch[k].f(a,G)}</dd>`).join('')}</dl></article></div>`};
   const side=(arr,c)=>`<div class="side ${c}" style="--rows:${n<=2?1:2}">${arr.map(tile).join('')}</div>`;
   const tiles=n?side([act[0],act[2]].filter(Boolean),'sl')+side([act[1],act[3]].filter(Boolean),'sr'):'<div class="hint sl">Kein Spieler aktiv. Oben in der Leiste bis zu vier Spieler antippen.</div>';
-  const left=Math.max(0,g.target-G.tot),done=Math.min(1,G.tot/g.target);
-  const status=`<section class="status" aria-label="Stand der Challenge"><div class="scored"><span class="big">${fi(G.tot)}</span><span class="of">${g.finished?'geschafft!':'von '+fi(g.target)+' erzielt'}</span></div>
-    <div class="bar"><i style="width:${done*100}%"></i></div>
-    <div class="trio"><div><b>${fi(left)}</b><span>übrig</span></div><div><b>${fp(done)}</b><span>geschafft</span></div><div><b>${f1(G.cavg)}</b><span>AVG gesamt</span></div></div></section>`;
+  /* Live-Vorschau: eingetippte Darts (mit Double-In) bzw. getippte Summe der laufenden Aufnahme schon einrechnen */
+  const tsv=parseInt(ui.ed.total||'0',10),pvs=!g.cur||g.finished?null:gIn(g)==='darts'?(ui.ed.darts.length?evalDarts(ui.ed.darts,isIn(g,g.cur)).s:null):(tsv>0&&tsv<=180?tsv:null),lc=pvs!=null?'live':'',tot=G.tot+(pvs||0);
+  const left=Math.max(0,g.target-tot),done=Math.min(1,tot/g.target);
+  const status=`<section class="status" aria-label="Stand der Challenge"><div class="scored"><span class="big ${lc}">${fi(tot)}</span><span class="of">${g.finished?'geschafft!':'von '+fi(g.target)+' erzielt'}</span></div>
+    <div class="bar"><i class="${lc}" style="width:${done*100}%"></i></div>
+    <div class="trio"><div><b class="${lc}">${fi(left)}</b><span>übrig</span></div><div><b class="${lc}">${fp(done)}</b><span>geschafft</span></div><div><b>${f1(G.cavg)}</b><span>AVG gesamt</span></div></div></section>`;
   return `<div class="game"><div class="gbar"><button class="back" data-a="nav" data-v="home">← Hauptmenü</button><span class="lbl">aktive Spieler</span><div class="chips">${chips}</div><button class="btn sm" data-a="parts">Spieler bearbeiten</button><button class="btn sm" data-a="sum" data-v="${g.id}">Übersicht</button></div>
     <div class="board ${n<=2?'few':''}">${tiles}${status}${gIn(g)==='darts'?padDarts(g):padTotal(g)}</div></div>`}
 
