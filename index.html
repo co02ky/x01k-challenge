@@ -440,6 +440,59 @@ h3.lab{font-size:1rem;margin:.9rem 0 .4rem}
 .trtip div{display:flex;align-items:center;gap:.4rem}
 .trtip b{font-variant-numeric:tabular-nums}
 
+/* Training */
+.tgames{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.5rem}
+.tgc{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:.15rem;padding:.8rem 1rem;border:2px solid var(--line);border-left:6px solid var(--line);background:var(--surface);border-radius:8px}
+.tgc b{font-family:var(--cond);font-size:1.5rem;font-weight:600;line-height:1.1}.tgc span{color:var(--muted);font-size:.92rem}
+.tgc.on{border-color:var(--green);background:var(--green-soft)}
+.tboard{flex:1;min-height:0;overflow:hidden;display:grid;gap:.6rem;padding:.6rem;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"st pd" "pr pd"}
+.tboard .status{min-height:0;padding:.6rem .8rem .7rem;gap:.45rem}
+.tboard .scored .big{font-size:clamp(2.6rem,5.4vw,6rem)}.tboard .scored .of{font-size:clamp(.9rem,1.3vw,1.3rem)}
+.tboard .trio b{font-size:calc(var(--kfs)*1.05)}.tboard .trio span{font-size:calc(var(--kfs)*.7)}
+.tboard .pad{grid-template-rows:minmax(0,1.25fr) repeat(5,minmax(0,1fr))}.tboard .k{font-size:calc(var(--kfs)*1.3)}
+.tboard .disp .who{font-size:clamp(1rem,1.7vw,1.6rem)}.tboard .slots{font-size:clamp(1.4rem,min(3vw,5.4vw),2.6rem)}
+.tprog{grid-area:pr;min-height:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.5rem;display:flex;flex-direction:column;gap:.4rem;overflow:hidden}
+.tph{font-family:var(--cond);font-weight:600;font-size:1.05rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--tc),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:4px}
+.tgrid.big{grid-auto-rows:minmax(3.8rem,auto);margin-bottom:.4rem}
+.tc{border-radius:6px;background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;font-family:var(--cond);line-height:1.05;color:var(--ink);padding:1px}
+.tboard{--cw:36vw}.tgrid.big{--cw:min(96vw,61rem)}
+.tc b{font-weight:600;font-size:min(1.5rem,calc(var(--cw)/var(--tc)*.4));font-variant-numeric:tabular-nums}
+.tc small{font-size:min(.95rem,calc(var(--cw)/var(--tc)*.27));color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tc.cur{background:var(--green-soft);box-shadow:inset 0 0 0 3px var(--green)}
+.tc.g3{background:var(--green);color:#fff}.tc.g3 small{color:rgba(255,255,255,.88)}
+.tc.g2{background:color-mix(in srgb,var(--green) 52%,var(--surface))}.tc.g2 small{color:var(--ink)}
+.tc.g1{background:color-mix(in srgb,var(--green) 20%,var(--surface))}
+.tc.bad{background:var(--red-soft);color:var(--red)}.tc.bad small{color:var(--red)}
+.tpad{grid-area:pd;display:grid;grid-template-rows:auto minmax(0,1fr) minmax(3.6rem,auto);gap:4px;background:var(--line);border:4px solid var(--line);border-radius:8px;min-height:0}
+.tdisp{background:var(--surface);border-radius:3px;display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.6rem .5rem;min-width:0}
+.tdisp .who{font-size:clamp(.95rem,1.6vw,1.4rem);color:var(--muted);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ttg{font-family:var(--cond);font-weight:700;font-size:clamp(3rem,7vw,6.5rem);line-height:.95;font-variant-numeric:tabular-nums}
+.tdisp .slots{font-size:clamp(1.3rem,2.6vw,2.2rem)}.tdisp .slots .sl{min-width:2.6em}
+.tbtns{display:grid;gap:4px;grid-auto-rows:minmax(0,1fr);min-height:0}
+.tpad.n1 .tbtns{grid-template-columns:1fr}.tpad.n2 .tbtns{grid-template-columns:1.4fr 1fr}.tpad.n3 .tbtns{grid-template-columns:repeat(3,1fr)}.tpad.n4 .tbtns{grid-template-columns:1fr 1fr}
+.k.tb{font-size:calc(var(--kfs)*1.45);padding:.3rem;text-align:center;line-height:1.1}
+.k.tb.hit{background:var(--green);color:#fff}.k.tb.dbl{color:var(--red)}.k.tb.trp{color:var(--green)}.k.tb.miss{color:var(--muted)}
+.k.tund{font-size:calc(var(--kfs)*1.05)}
+@media (orientation:portrait){
+  .tboard{grid-template-columns:1fr;grid-template-rows:auto minmax(4.5rem,1fr) auto;grid-template-areas:"st" "pr" "pd"}
+  .tboard .pad{grid-template-rows:clamp(3.6rem,9vh,6.6rem) repeat(5,clamp(3.1rem,7.4vh,6.2rem))}
+  .tboard .tpad{height:min(56vh,40rem)}
+  .tboard .scored .big{font-size:clamp(2.6rem,6vh,6rem)}.tboard .scored .of{font-size:clamp(.95rem,1.9vh,1.4rem)}
+  .tboard .trio b{font-size:calc(var(--kfs)*1.15)}.tboard .trio span{font-size:calc(var(--kfs)*.8)}
+  .ttg{font-size:clamp(2.6rem,7vh,5.5rem)}.tdisp .slots{font-size:clamp(1.2rem,2.6vh,2.2rem)}.tdisp .who{font-size:clamp(.9rem,1.8vh,1.3rem)}
+  .tboard .disp .who{font-size:clamp(1rem,2.2vh,1.8rem)}.tboard .slots{font-size:clamp(1.3rem,min(3.2vh,5.4vw),2.8rem)}
+  .tboard{--cw:94vw}
+}
+@media (orientation:portrait) and (max-height:760px){.tboard .scored .big{font-size:2.3rem}.tboard .trio b,.tboard .trio span{font-size:1rem}.tboard .tpad{height:52vh}}
+@media (orientation:landscape) and (max-height:560px){
+  .tboard .status{flex-direction:column;align-items:stretch;gap:.2rem;padding:.35rem .6rem}
+  .tboard .scored .big{font-size:2.2rem}.tboard .trio b{font-size:1rem}.tboard .trio span{font-size:.8rem}
+  .ttg{font-size:2.4rem}.tdisp{padding:.25rem;gap:.1rem}.tdisp .who{font-size:.9rem}.tdisp .slots{font-size:1.2rem}
+  .tboard .k{font-size:calc(var(--kfs)*1.15)}.k.tb{font-size:calc(var(--kfs)*1.2)}.tpad{grid-template-rows:auto minmax(0,1fr) minmax(2.8rem,auto)}
+  .tph{font-size:.9rem}
+}
+
 /* Modal + toast */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:20}
 .mod{background:var(--surface);border-radius:12px;padding:1.25rem 1.3rem;max-width:33.75rem;width:100%;max-height:90%;overflow:auto}
@@ -511,7 +564,7 @@ const normSet=s=>{s=s||{};const o={...defs(),...s};o.vs={...defs().vs,...(s.vs||
     o.stats.ch=[...new Set(OLD_TILES.filter(k=>o.tiles.includes(k)).map(k=>({s90:'s100',s130:'s140'})[k]||k))];
   for(const [md] of SM)o.stats[md]=(Array.isArray(o.stats[md])?o.stats[md]:[...STAT_DEF[md]]).filter((k,i,a)=>CAT[md][k]&&a.indexOf(k)===i);
   delete o.tiles;return o};
-let S={v:1,players:[],games:[],matches:[],settings:defs()};
+let S={v:1,players:[],games:[],matches:[],trainings:[],settings:defs()};
 let ui={screen:'home',gameId:null,sumId:null,ed:{darts:[],mod:1,total:''},newG:{target:101000,sel:[]},statPlayer:'all',statMode:'all',statPer:'monat',showArch:false,modal:null,vId:null,vSumId:null,vNew:null,statCat:'ch',statVMode:'all'};
 /* Speichern: Metadaten + Aufnahmen in Blöcken zu 500, geschrieben werden nur geänderte Blöcke */
 const CH=500,sigs=new Map();let saveT,saving=false,again=false;
@@ -524,7 +577,8 @@ async function flush(){if(saving){again=true;return}saving=true;
     for(const g of S.games){const {visits,...h}=g,n=Math.ceil(visits.length/CH);h.chunks=n;games.push(h);
       for(let i=0;i<n;i++){const k=`v:${g.id}:${i}`,part=visits.slice(i*CH,(i+1)*CH),sg=sigOf(part);seen.add(k);if(sigs.get(k)!==sg){puts.push([k,part]);sigs.set(k,sg)}}}
     for(const m of S.matches){const k='m:'+m.id,sg=mSig(m);seen.add(k);if(sigs.get(k)!==sg){puts.push([k,m]);sigs.set(k,sg)}}
-    puts.push(['meta',{v:2,players:S.players,settings:S.settings,games,matches:S.matches.map(m=>m.id)}]);
+    for(const x of S.trainings||[]){const k='tr:'+x.id,sg=tSig(x);seen.add(k);if(sigs.get(k)!==sg){puts.push([k,x]);sigs.set(k,sg)}}
+    puts.push(['meta',{v:2,players:S.players,settings:S.settings,games,matches:S.matches.map(m=>m.id),trainings:(S.trainings||[]).map(x=>x.id)}]);
     const dels=[...sigs.keys()].filter(k=>!seen.has(k));dels.forEach(k=>sigs.delete(k));
     if(!await DB.write(puts,dels))sigs.clear()}
   finally{saving=false;if(again){again=false;flush()}}}
@@ -533,7 +587,8 @@ async function loadAll(){const m=await DB.get('meta');
   if(m&&Array.isArray(m.players)){const keys=[];m.games.forEach(g=>{for(let i=0;i<(g.chunks||0);i++)keys.push(`v:${g.id}:${i}`)});const parts=await DB.getMany(keys);let j=0;
     m.games.forEach(g=>{g.visits=[];for(let i=0;i<(g.chunks||0);i++){const part=parts[j++]||[];for(const v of part)g.visits.push(v);if(part.length)sigs.set(`v:${g.id}:${i}`,sigOf(part))}delete g.chunks});
     const mids=Array.isArray(m.matches)?m.matches:[],ms=(await DB.getMany(mids.map(id=>'m:'+id))).filter(Boolean);ms.forEach(x=>sigs.set('m:'+x.id,mSig(x)));
-    return {v:1,players:m.players,games:m.games,matches:ms,settings:m.settings}}
+    const tids=Array.isArray(m.trainings)?m.trainings:[],ts=(await DB.getMany(tids.map(id=>'tr:'+id))).filter(Boolean);ts.forEach(x=>sigs.set('tr:'+x.id,tSig(x)));
+    return {v:1,players:m.players,games:m.games,matches:ms,trainings:ts,settings:m.settings}}
   let st=await DB.get('state');if(!st){try{const l=localStorage.getItem('x01k');if(l)st=JSON.parse(l)}catch(e){}}
   if(st&&Array.isArray(st.players)&&DB.db){S=st;await flush();await DB.write([],['state'])}
   return st}
@@ -1024,6 +1079,254 @@ function makeVsDemo(ids,sk){const cf=[{mode:'501',in:'straight',out:'double',var
   S.matches.push(simMatch(cf[2],[ids[4],ids[5],ids[6]],sk,Date.now()-864e5));
   S.matches.push(simMatch(cf[0],[ids[0],ids[1]],sk,Date.now()-12*60000,16))}
 
+/* ---------- Training: Einzelspieler-Trainingsspiele ---------- */
+/* Ein Training: {id, game, pid, opts, created, finished, visits:[{t,d:[[feld,faktor],…]}]}.
+   Zielfeld-Spiele (Around the Clock, Bob's 27, Shanghai) speichern jeden Dart sofort, je 3 Darts bilden eine Aufnahme.
+   Die übrigen Spiele nutzen die normale Tastatur mit OK. Der Spielstand wird immer aus den Aufnahmen neu berechnet. */
+const tFlat=tr=>{const o=[];for(const v of tr.visits)for(const d of v.d)o.push(d);return o};
+const tQ=(a,b)=>b?a/b:null;
+const dbl1=r=>(r>0&&r<=40&&r%2===0)||r===50;
+function tDur(tr){let d=0;for(let i=1;i<tr.visits.length;i++)d+=Math.min(tr.visits[i].t-tr.visits[i-1].t,120000);return d}
+function tSig(x){const l=x.visits[x.visits.length-1];return x.visits.length+'|'+(l?l.t+'|'+l.d.length:'')+'|'+(x.finished||'')}
+
+/* Around the Clock */
+const atcHit=(mode,t,f,k)=>f===t&&f>0&&(t===25?(mode==='double'?k===2:true):mode==='double'?k===2:mode==='triple'?k===3:true);
+function runATC(tr){const o=tr.opts,T=[...Array(20)].map((_,i)=>i+1).concat(o.bull?[25]:[]),need=T.map(()=>0);let i=0,darts=0;
+  for(const [f,k] of tFlat(tr)){if(i>=T.length)break;darts++;need[i]++;if(atcHit(o.mode,T[i],f,k))i++}
+  const done=i>=T.length,tg=T[i],lab=t=>t===25?'Bull':o.mode==='double'?'D'+t:o.mode==='triple'?'T'+t:String(t);
+  const btns=done?[]:tg===25?(o.mode==='double'?[[25,2,'Treffer Bull','hit']]:[[25,1,'25 (Single-Bull)',''],[25,2,'Bull (50)','dbl']])
+    :o.mode==='double'?[[tg,2,'Treffer D'+tg,'hit']]:o.mode==='triple'?[[tg,3,'Treffer T'+tg,'hit']]:[[tg,1,'Single '+tg,''],[tg,2,'Double '+tg,'dbl'],[tg,3,'Triple '+tg,'trp']];
+  const q=fp(tQ(i,darts)),avgF=i?f1(darts/i):'–';
+  return {done,big:fi(darts),of:done?'Darts – geschafft!':'Darts bisher',trio:[[`${i}/${T.length}`,'Felder'],[q,'Trefferquote'],[avgF,'Ø Darts je Feld']],
+    prog:{t:'Felder (Zahl unten: benötigte Darts)',cols:7,leg:'Dunkelgrün: mit dem 1. Dart, mittel: 2 bis 3 Darts, hell: mehr Darts.',
+      cells:T.map((t,j)=>({a:lab(t),b:need[j]?need[j]+' D':'',c:j<i?(need[j]<=1?'g3':need[j]<=3?'g2':'g1'):j===i?'cur':''}))},
+    pad:{type:'tgt',lab:done?'Geschafft':lab(tg),sub:done?'Alle Felder getroffen':`Ziel – Feld ${i+1} von ${T.length}`,btns},
+    kpis:[['Darts',fi(darts)],['Trefferquote',q],['Ø Darts je Feld',avgF]],
+    stat:{darts,hits:i,fields:T.length,done}}}
+
+/* Bob's 27 */
+function runBob(tr){const T=[...Array(20)].map((_,i)=>i+1).concat([25]),res=[];let sc=27,r=0,n=0,h=0,dead=false,hits=0,darts=0;
+  for(const [f,k] of tFlat(tr)){if(dead||r>=T.length)break;darts++;n++;if(f===T[r]&&k===2){h++;hits++}
+    if(n===3){const v=T[r]===25?50:2*T[r],d=h?h*v:-v;sc+=d;res.push({h,d});r++;n=0;h=0;if(sc<=0)dead=true}}
+  const done=dead||r>=T.length,tg=T[r],v=tg===25?50:2*(tg||0),q=fp(tQ(hits,darts));
+  return {done,big:fi(sc),of:dead?'Punkte – ausgeschieden':done?'Punkte – geschafft!':'Punkte',trio:[[`${Math.min(res.length+(done?0:1),21)}/21`,'Runde'],[q,'Doppelquote'],[fi(hits),'Treffer']],
+    prog:{t:'Doppel (Zahl unten: Punkte der Runde)',cols:7,leg:'Dunkelgrün: 2 oder 3 Treffer, mittel: 1 Treffer, rot: kein Treffer.',
+      cells:T.map((t,j)=>({a:t===25?'Bull':'D'+t,b:j<res.length?(res[j].d>0?'+':'−')+Math.abs(res[j].d):j===r&&!done&&n?`${h}/${n}`:'',c:j<res.length?(res[j].h>=2?'g3':res[j].h===1?'g2':'bad'):j===r&&!done?'cur':''}))},
+    pad:{type:'tgt',lab:done?(dead?'Ausgeschieden':'Geschafft'):(tg===25?'Bull':'D'+tg),sub:done?`Endstand ${sc} Punkte`:`Runde ${r+1} von 21 · Treffer +${v}, ohne Treffer −${v}`,btns:done?[]:[[tg,2,'Treffer '+(tg===25?'Bull':'D'+tg),'hit']]},
+    kpis:[['Punkte',fi(sc)],['Doppelquote',q],['Treffer',fi(hits)],['Runden gespielt',`${res.length} von 21`]],
+    stat:{score:sc,darts,hits,survived:!dead&&res.length>=21,rounds:res.length}}}
+
+/* Shanghai */
+function runSha(tr){const R=tr.opts.rounds||7,res=[];let sc=0,r=0,n=0,darts=0,hits=0,tri=0,sh=false,pts=0,seg=new Set();
+  for(const [f,k] of tFlat(tr)){if(sh||r>=R)break;const t=r+1;darts++;n++;if(f===t&&k>0){hits++;pts+=t*k;seg.add(k);if(k===3)tri++}
+    if(seg.size===3)sh=true;
+    if(n===3||sh){sc+=pts;res.push({pts,sh:seg.size===3});r++;n=0;pts=0;seg=new Set()}}
+  const done=sh||r>=R,t=r+1,q=fp(tQ(hits,darts)),cur=sc+pts;
+  return {done,big:fi(cur),of:sh?'Punkte – Shanghai!':done?'Punkte – fertig':'Punkte',trio:[[`${Math.min(res.length+(done?0:1),R)}/${R}`,'Runde'],[q,'Trefferquote'],[fi(tri),'Triples']],
+    prog:{t:'Runden (Zahl unten: Punkte)',cols:R===7?7:10,leg:'Dunkelgrün: Shanghai, mittel: mindestens doppelter Feldwert, hell: getroffen, rot: kein Treffer.',
+      cells:[...Array(R)].map((_,j)=>({a:String(j+1),b:j<res.length?String(res[j].pts):j===r&&!done&&n?String(pts):'',c:j<res.length?(res[j].sh?'g3':res[j].pts>=2*(j+1)?'g2':res[j].pts>0?'g1':'bad'):j===r&&!done?'cur':''}))},
+    pad:{type:'tgt',lab:done?(sh?'Shanghai!':'Fertig'):String(t),sub:done?`Endstand ${sc} Punkte`:`Runde ${r+1} von ${R} · nur Treffer auf die ${t} zählen`,btns:done?[]:[[t,1,'Single '+t,''],[t,2,'Double '+t,'dbl'],[t,3,'Triple '+t,'trp']]},
+    kpis:[['Punkte',fi(sc)],['Trefferquote',q],['Triples',fi(tri)],['Shanghai',sh?'ja':'nein']],
+    stat:{score:sc,darts,hits,tri,sh}}}
+
+/* Scoring-Training */
+const scoLab=t=>t===25?'Bull':String(t);
+function runSco(tr){const o=tr.opts,N=o.n||33,tg=o.tgt||20,res=[];let sc=0,darts=0,ht=0,tt=0,s100=0,s140=0,s180=0;
+  for(const v of tr.visits){if(res.length>=N)break;let s=0;for(const [f,k] of v.d){darts++;s+=f*k;if(f===tg){ht++;if(tg===25?k===2:k===3)tt++}}
+    sc+=s;res.push(s);if(s===180)s180++;else if(s>=140)s140++;else if(s>=100)s100++}
+  const done=res.length>=N,avg=darts?sc/darts*3:null,tq=tg===25?'Bull-Quote (50)':'Triple-Quote T'+tg;
+  return {done,big:fi(sc),of:done?'Punkte – fertig':'Punkte',live:d=>fi(sc+d.reduce((s,[f,k])=>s+f*k,0)),
+    trio:[[`${Math.min(res.length+(done?0:1),N)}/${N}`,'Aufnahme'],[f1(avg),'AVG'],[fp(tQ(ht,darts)),'Treffer '+scoLab(tg)]],
+    prog:{t:'Aufnahmen',cols:N===10?10:11,leg:'Dunkelgrün: 140 und mehr, mittel: 100 bis 139, hell: 60 bis 99.',
+      cells:[...Array(N)].map((_,j)=>({a:j<res.length?String(res[j]):'',b:String(j+1),c:j<res.length?(res[j]>=140?'g3':res[j]>=100?'g2':res[j]>=60?'g1':''):j===res.length&&!done?'cur':''}))},
+    pad:{type:'full',max:3,prev:d=>({cnt:d.map(()=>true),em:d.reduce((s,[f,k])=>s+f*k,0),end:false,who:`Aufnahme ${res.length+1} von ${N} · Ziel ${scoLab(tg)}`})},
+    kpis:[['Punkte',fi(sc)],['AVG',f1(avg)],['Treffer '+scoLab(tg),fp(tQ(ht,darts))],[tq,fp(tQ(tt,darts))],['100+',fi(s100)],['140+',fi(s140)],['180er',fi(s180)]],
+    stat:{score:sc,darts,ht,tt,s100,s140,s180,visits:res.length,avg}}}
+
+/* Halve It */
+const HAL=[[20,'20','jede 20 (Single, Double, Triple)'],[16,'16','jede 16'],['D','D','ein beliebiges Doppel (auch Bull)'],[17,'17','jede 17'],['T','T','ein beliebiges Triple'],[18,'18','jede 18'],['B','Bull','Bull (25 oder 50)']];
+const halHit=(t,f,k)=>t==='D'?k===2&&f>0:t==='T'?k===3:t==='B'?f===25:f===t;
+function runHal(tr){const res=[];let sc=0,halves=0,hitR=0,darts=0,hd=0;
+  for(const v of tr.visits){if(res.length>=7)break;const t=HAL[res.length][0];let p=0;for(const [f,k] of v.d){darts++;if(halHit(t,f,k)){p+=f*k;hd++}}
+    if(p){sc+=p;hitR++;res.push({p})}else{sc=Math.floor(sc/2);halves++;res.push({p:0,half:true})}}
+  const done=res.length>=7,cur=HAL[Math.min(res.length,6)];
+  return {done,big:fi(sc),of:done?'Punkte – fertig':'Punkte',
+    live:d=>{const p=d.reduce((s,[f,k])=>s+(halHit(cur[0],f,k)?f*k:0),0);return fi(p?sc+p:sc)},
+    trio:[[`${Math.min(res.length+(done?0:1),7)}/7`,'Runde'],[fi(halves),'Halbierungen'],[fi(hitR),'Runden getroffen']],
+    prog:{t:'Runden (D/T = beliebiges Doppel/Triple, ½ = halbiert)',cols:7,leg:'Grün: getroffen, rot: halbiert.',
+      cells:HAL.map(([,l],j)=>({a:l,b:j<res.length?(res[j].half?'½':'+'+res[j].p):'',c:j<res.length?(res[j].half?'bad':'g2'):j===res.length&&!done?'cur':''}))},
+    pad:{type:'full',max:3,prev:d=>{const p=d.reduce((s,[f,k])=>s+(halHit(cur[0],f,k)?f*k:0),0);
+      return {cnt:d.map(([f,k])=>halHit(cur[0],f,k)),em:p,end:false,who:`Runde ${res.length+1} von 7 · Ziel: ${cur[2]}`}}},
+    kpis:[['Punkte',fi(sc)],['Halbierungen',fi(halves)],['Runden getroffen',`${hitR} von 7`],['Darts im Ziel',fp(tQ(hd,darts))]],
+    stat:{score:sc,halves,hitR,darts,hd}}}
+
+/* Finish-Training (Catch 40 und 121 Checkout): Double-Out, Bust = Aufnahme zählt nicht, restliche Darts der Aufnahme verfallen */
+function finVisit(c,d){let r=c.rest,bust=false,co=false,dad=0,n=0;const cnt=[];
+  for(const [f,k] of d){n++;if(dbl1(r))dad++;const nr=r-f*k;
+    if(nr<0||nr===1||(nr===0&&k!==2)){bust=true;cnt.push(false);break}r=nr;cnt.push(true);if(r===0){co=true;break}}
+  return {n,bust,co,dad,cnt,rest:bust?c.rest:r,end:bust||co}}
+function finRun(tr){const c40=tr.game==='c40',B=c40?6:9,S0=c40?61:(tr.opts.start||121),N=c40?40:(tr.opts.n||10),att=[];
+  const mk=tg=>({tg,rest:tg,used:0,dad:0,co:false});let c=mk(S0),done=false,darts=0;
+  for(const v of tr.visits){if(done)break;const r=finVisit(c,v.d),u=r.bust?Math.min(3,B-c.used):r.n;c.used+=u;darts+=u;c.dad+=r.dad;c.rest=r.rest;if(r.co)c.co=true;
+    if(r.co||c.used>=B){att.push(c);if(att.length>=N){done=true;break}c=mk(c40?c.tg+1:(c.co?c.tg+1:Math.max(S0,c.tg-1)))}}
+  return {att,c,done,B,N,S0,darts}}
+function finPad(F){const c=F.c;return {type:'full',max:Math.min(3,F.B-c.used),prev:d=>{const r=finVisit(c,d),s=c.rest-r.rest;
+  return {n:r.n,cnt:r.cnt,end:r.end,bust:r.bust,em:r.bust?'Bust':s,who:!d.length?`Finish ${c.tg}: Rest ${c.rest}, noch ${F.B-c.used} Darts`:r.bust?'Bust':r.co?'Checkout!':`Rest danach ${r.rest}`}}}}
+const c40pts=a=>!a.co?0:a.used<=2?3:a.used===3?(a.tg===99?3:2):1;
+function runC40(tr){const F=finRun(tr),A=F.att,sc=A.reduce((s,a)=>s+c40pts(a),0),ck=A.filter(a=>a.co),dCo=ck.reduce((s,a)=>s+a.used,0),dad=A.reduce((s,a)=>s+a.dad,0)+(F.done?0:F.c.dad);
+  const avgD=ck.length?f1(dCo/ck.length):'–',cq=fp(tQ(ck.length,dad));
+  return {done:F.done,big:F.done?fi(sc):String(F.c.rest),of:F.done?'von 120 Punkten':`Rest · Finish ${F.c.tg}, noch ${F.B-F.c.used} Darts`,
+    live:d=>String(finVisit(F.c,d).rest),
+    trio:[[`${fi(sc)}/120`,'Punkte'],[`${Math.min(A.length+(F.done?0:1),40)}/40`,'Finish'],[fi(ck.length),'gecheckt']],
+    prog:{t:'Finishes 61 bis 100 (unten: benötigte Darts)',cols:8,leg:'Dunkelgrün: 3 Punkte, mittel: 2 Punkte, hell: 1 Punkt, rot: nicht geschafft.',
+      cells:[...Array(40)].map((_,j)=>{const a=A[j],p=a?c40pts(a):0;return {a:String(61+j),b:a?(a.co?a.used+' D':'✗'):j===A.length&&!F.done&&F.c.used?F.c.used+' D':'',c:a?(p===3?'g3':p===2?'g2':p===1?'g1':'bad'):j===A.length&&!F.done?'cur':''}})},
+    pad:finPad(F),
+    kpis:[['Punkte',`${sc} von 120`],['Finishes gecheckt',`${ck.length} von 40`],['Ø Darts je Finish',avgD],['Checkout-Quote',cq],['Darts',fi(F.darts)]],
+    stat:{score:sc,checked:ck.length,dartsCo:dCo,dad,darts:F.darts}}}
+function runC121(tr){const F=finRun(tr),A=F.att,ck=A.filter(a=>a.co),best=ck.length?Math.max(...ck.map(a=>a.tg)):0,dCo=ck.reduce((s,a)=>s+a.used,0),dad=A.reduce((s,a)=>s+a.dad,0)+(F.done?0:F.c.dad),cq=fp(tQ(ck.length,dad));
+  return {done:F.done,big:F.done?(best?fi(best):'–'):String(F.c.rest),of:F.done?'höchstes geschafftes Finish':`Rest · Finish ${F.c.tg}, noch ${F.B-F.c.used} Darts`,
+    live:d=>String(finVisit(F.c,d).rest),
+    trio:[[`${Math.min(A.length+(F.done?0:1),F.N)}/${F.N}`,'Versuch'],[best?fi(best):'–','Höchstes Finish'],[fi(ck.length),'Checkouts']],
+    prog:{t:'Versuche (oben: Finish, unten: Darts oder ✗)',cols:10,leg:'Grün: geschafft (nächstes Finish +1), rot: nicht geschafft (−1, nie unter dem Start).',
+      cells:[...Array(F.N)].map((_,j)=>{const a=A[j];return {a:a?String(a.tg):j===A.length&&!F.done?String(F.c.tg):'',b:a?(a.co?a.used+' D':'✗'):'',c:a?(a.co?'g2':'bad'):j===A.length&&!F.done?'cur':''}})},
+    pad:finPad(F),
+    kpis:[['Höchstes Finish',best?fi(best):'–'],['Checkouts',`${ck.length} von ${A.length}`],['Checkout-Quote',cq],['Ø Darts je Checkout',ck.length?f1(dCo/ck.length):'–'],['Darts',fi(F.darts)]],
+    stat:{best,cos:ck.length,att:A.length,dartsCo:dCo,dad,darts:F.darts}}}
+
+const TG={
+  atc:{n:'Around the Clock',run:runATC,tgt:true,d:'Felder 1 bis 20 der Reihe nach treffen',mk:['darts',-1,fi,'Darts'],res:s=>`${s.darts} Darts${s.done?'':' (nicht beendet)'}`,
+    rules:o=>`Die Felder 1 bis 20 der Reihe nach treffen${o.bull?', zum Schluss Bull':''}. ${o.mode==='double'?'Es zählt nur das Doppel des Feldes.':o.mode==='triple'?'Es zählt nur das Triple des Feldes'+(o.bull?', bei Bull 25 oder 50':'')+'.':'Jedes Segment des Feldes zählt (Single, Double oder Triple).'} Erst nach einem Treffer geht es zum nächsten Feld. Ziel: mit möglichst wenigen Darts durchkommen. Eingabe: pro Dart den Treffer oder „Daneben“ antippen.`},
+  bob:{n:"Bob's 27",run:runBob,tgt:true,d:'Doppel-Training von D1 bis Bull',mk:['score',1,fi,'Punkte'],res:s=>`${s.score} Punkte${s.survived?'':' · ausgeschieden'}`,
+    rules:()=>'Start mit 27 Punkten. Je Runde 3 Darts auf ein Doppel: D1, D2 bis D20, zum Schluss Bull. Jeder Treffer bringt den Wert des Doppels (D5 = 10 Punkte, Bull = 50). Ohne Treffer in einer Runde wird der Wert einmal abgezogen. Wer auf 0 oder darunter fällt, scheidet aus. Höchstmöglich sind 1.437 Punkte. Eingabe: pro Dart „Treffer“ oder „Daneben“.'},
+  c121:{n:'121 Checkout',run:runC121,d:'Finishes ab 121 mit je 9 Darts',mk:['best',1,fi,'Höchstes Finish'],res:s=>`Höchstes Finish ${s.best||'–'} · ${s.cos} Checkouts`,
+    rules:o=>`Start bei ${o.start}. Für jedes Finish gibt es 9 Darts (3 Aufnahmen), ausgecheckt wird mit Double-Out. Geschafft: Das nächste Finish ist eine Zahl höher. Nicht geschafft: eine Zahl tiefer, aber nie unter ${o.start}. Nach ${o.n} Versuchen ist Schluss. Gewertet wird das höchste geschaffte Finish. Bust: Die Aufnahme zählt nicht, die übrigen Darts dieser Aufnahme verfallen.`},
+  sha:{n:'Shanghai',run:runSha,tgt:true,d:'Single, Double, Triple der Reihe nach',mk:['score',1,fi,'Punkte'],res:s=>`${s.score} Punkte${s.sh?' · Shanghai!':''}`,
+    rules:o=>`${o.rounds} Runden mit je 3 Darts. Ziel ist in Runde 1 die 1, in Runde 2 die 2 und so weiter. Es zählen nur Treffer im Zielfeld mit ihrem Wert (Single, Double, Triple). Wer in einer Runde Single, Double und Triple des Zielfelds trifft (Shanghai), beendet das Spiel sofort. Eingabe: pro Dart das Segment oder „Daneben“ antippen.`},
+  sco:{n:'Scoring-Training',run:runSco,d:'Punkte sammeln auf ein Ziel',mk:['avg',1,f1,'AVG'],res:s=>`${s.score} Punkte · AVG ${f1(s.avg)}`,
+    rules:o=>`${o.n} Aufnahmen mit je 3 Darts auf ${o.tgt==25?'Bull':'die '+o.tgt}. Gezählt werden alle Punkte wie im normalen Spiel. Ausgewertet werden AVG, Treffer aufs Ziel und ${o.tgt==25?'Treffer ins Bull (50)':'Treffer ins Triple '+o.tgt}.`},
+  hal:{n:'Halve It',run:runHal,d:'Feste Ziele, Fehlrunde halbiert',mk:['score',1,fi,'Punkte'],res:s=>`${s.score} Punkte · ${s.halves}× halbiert`,
+    rules:()=>'7 Runden mit je 3 Darts und festen Zielen: 20, 16, ein beliebiges Doppel, 17, ein beliebiges Triple, 18, Bull. Es zählen nur Darts im Ziel, mit ihrem Wert. Wer in einer Runde das Ziel gar nicht trifft, verliert die Hälfte seiner Punkte.'},
+  c40:{n:'Catch 40',run:runC40,d:'Finishes 61 bis 100 mit je 6 Darts',mk:['score',1,fi,'Punkte'],res:s=>`${s.score} von 120 Punkten · ${s.checked}/40 gecheckt`,
+    rules:()=>'Die Finishes 61 bis 100 der Reihe nach, mit Double-Out und je höchstens 6 Darts. Mit 2 Darts gibt es 3 Punkte, mit 3 Darts 2 Punkte (99 mit 3 Darts: 3 Punkte), mit 4 bis 6 Darts 1 Punkt. Nicht geschafft: 0 Punkte, weiter mit dem nächsten Finish. Höchstens 120 Punkte. Bust: Die Aufnahme zählt nicht, die übrigen Darts dieser Aufnahme verfallen.'}};
+const TGK=['atc','bob','c121','sha','sco','hal','c40'];
+const TDEF={atc:{mode:'any',bull:true},sha:{rounds:7},sco:{tgt:20,n:33},c121:{start:121,n:10}};
+const TOPT={atc:[['mode','Modus',[['any','Alle Segmente'],['double','Nur Doubles'],['triple','Nur Triples']]],['bull','Zum Schluss',[[true,'mit Bull'],[false,'ohne Bull']]]],
+  sha:[['rounds','Länge',[[7,'7 Runden (1 bis 7)'],[20,'20 Runden (1 bis 20)']]]],
+  sco:[['tgt','Ziel',[[20,'20'],[19,'19'],[18,'18'],[25,'Bull']]],['n','Länge',[[10,'10 Aufnahmen (30 Darts)'],[20,'20 Aufnahmen (60 Darts)'],[33,'33 Aufnahmen (99 Darts)']]]],
+  c121:[['start','Start',[[61,'61'],[81,'81'],[121,'121']]],['n','Versuche',[[10,'10'],[20,'20'],[30,'30']]]]};
+function tVar(tr){const o=tr.opts||{};switch(tr.game){
+  case 'atc':return {any:'Alle Segmente',double:'Nur Doubles',triple:'Nur Triples'}[o.mode]+(o.bull?' + Bull':'');
+  case 'sha':return o.rounds+' Runden';case 'sco':return (o.tgt==25?'Bull':'Ziel '+o.tgt)+', '+o.n+' Aufnahmen';
+  case 'c121':return 'Start '+o.start+', '+o.n+' Versuche';default:return ''}}
+const tC=new WeakMap();
+function tRun(tr){const l=tr.visits[tr.visits.length-1],key=tr.visits.length+'|'+(l?l.t+'|'+l.d.map(x=>x.join(',')).join(';'):'');
+  const c=tC.get(tr);if(c&&c.key===key)return c.res;const res=TG[tr.game].run(tr);tC.set(tr,{key,res});return res}
+const tCur=()=>S.trainings.find(x=>x.id===ui.tId);
+const tNewSession=(game,pid,opts)=>({id:uid(),game,pid,opts:{...opts},created:Date.now(),finished:null,visits:[]});
+function tAfter(tr){const st=tRun(tr);if(st.done&&!tr.finished){tr.finished=Date.now();ui.modal={type:'tfin'}}save();render()}
+function tCanThrow(tr){if(!tr)return false;if(tr.finished){toast(`Das Training ist beendet. Mit „${TG[tr.game].tgt?'Rückgängig':'edit Last'}“ lässt sich die letzte Eingabe korrigieren.`);return false}return true}
+function tHit(v){const tr=tCur();if(!tCanThrow(tr))return;const [f,k]=v.split(':').map(Number),lv=tr.visits[tr.visits.length-1];
+  if(lv&&lv.d.length<3)lv.d.push([f,k]);else tr.visits.push({t:Date.now(),d:[[f,k]]});tAfter(tr)}
+function tDart(s,k){const tr=tCur(),ed=ui.ed;if(!tCanThrow(tr))return;const st=tRun(tr);if(st.pad.type!=='full')return;
+  if(ed.sel!=null&&ed.darts[ed.sel]){ed.darts[ed.sel]=[s,k];ed.sel=null;ed.mod=1;render();return}
+  if(ed.darts.length>=st.pad.max){toast(st.pad.max<3?`Für dieses Finish ${st.pad.max===1?'ist nur noch 1 Dart':'sind nur noch '+st.pad.max+' Darts'} übrig. Mit OK bestätigen.`:'Drei Darts eingetragen. Mit OK bestätigen, mit CLR löschen oder einen Dart antippen, um ihn zu ändern.');return}
+  if(ed.darts.length){const pv=st.pad.prev(ed.darts);if(pv.end){toast(pv.bust?'Bust: Die Aufnahme ist beendet. Mit OK bestätigen.':'Checkout! Mit OK bestätigen.');return}}
+  ed.darts.push([s,k]);ed.mod=1;render()}
+function tCommit(){const tr=tCur();if(!tCanThrow(tr))return;const st=tRun(tr);if(st.pad.type!=='full')return;let d=ui.ed.darts.map(x=>[...x]);
+  if(!d.length){toast('Erst Darts eintragen. Für einen Fehlwurf „Miss“ tippen.');return}
+  const pv=st.pad.prev(d);d=d.slice(0,pv.n||d.length);if(!pv.end)while(d.length<st.pad.max)d.push([0,1]);
+  if(pv.bust)toast('Bust: Die Aufnahme zählt nicht.');tr.visits.push({t:Date.now(),d});clearEd();tAfter(tr)}
+function tUndo(){const tr=tCur();if(!tr)return;const lv=tr.visits[tr.visits.length-1];if(!lv){toast('Noch nichts eingetragen.');return}clearEd();
+  if(TG[tr.game].tgt){lv.d.pop();if(!lv.d.length)tr.visits.pop()}else{tr.visits.pop();ui.ed.darts=lv.d.map(x=>[...x])}
+  tr.finished=null;ui.modal=null;save();render()}
+
+/* Statistiken über abgeschlossene Trainings */
+const Ls=(L,k)=>L.reduce((s,x)=>s+(x[k]||0),0),Lmax=(L,k)=>L.length?Math.max(...L.map(x=>x[k])):null,Lmin=(L,k)=>L.length?Math.min(...L.map(x=>x[k])):null,Lavg=(L,k)=>L.length?Ls(L,k)/L.length:null,Lq=(L,a,b)=>{const d=Ls(L,b);return d?Ls(L,a)/d:null};
+const TRN=['Trainings',L=>L.length,fi,0];
+const TROWS={
+  atc:[TRN,['Durchgespielt',L=>L.filter(x=>x.done).length,fi,0],['Bestes Ergebnis (Darts)',L=>Lmin(L.filter(x=>x.done),'darts'),fi,-1],['Ø Darts (durchgespielt)',L=>Lavg(L.filter(x=>x.done),'darts'),f1,-1],['Trefferquote',L=>Lq(L,'hits','darts'),fp,1]],
+  bob:[TRN,['Höchste Punktzahl',L=>Lmax(L,'score'),fi,1],['Ø Punkte',L=>Lavg(L,'score'),f1,1],['Durchgespielt',L=>L.filter(x=>x.survived).length,fi,1],['Doppelquote',L=>Lq(L,'hits','darts'),fp,1]],
+  c121:[TRN,['Höchstes Finish',L=>Lmax(L,'best'),fi,1],['Ø höchstes Finish',L=>Lavg(L,'best'),f1,1],['Checkouts',L=>Ls(L,'cos'),fi,1],['Checkout-Quote',L=>Lq(L,'cos','dad'),fp,1],['Ø Darts je Checkout',L=>Lq(L,'dartsCo','cos'),f1,-1]],
+  sha:[TRN,['Höchste Punktzahl',L=>Lmax(L,'score'),fi,1],['Ø Punkte',L=>Lavg(L,'score'),f1,1],['Shanghais',L=>L.filter(x=>x.sh).length,fi,1],['Trefferquote',L=>Lq(L,'hits','darts'),fp,1],['Triple-Quote',L=>Lq(L,'tri','darts'),fp,1]],
+  sco:[TRN,['Bester AVG',L=>Lmax(L,'avg'),f1,1],['AVG gesamt',L=>{const d=Ls(L,'darts');return d?Ls(L,'score')/d*3:null},f1,1],['Treffer aufs Ziel',L=>Lq(L,'ht','darts'),fp,1],['Triple-/Bull-Quote aufs Ziel',L=>Lq(L,'tt','darts'),fp,1],['100+ Aufnahmen',L=>Ls(L,'s100'),fi,1],['140+ Aufnahmen',L=>Ls(L,'s140'),fi,1],['180er',L=>Ls(L,'s180'),fi,1]],
+  hal:[TRN,['Höchste Punktzahl',L=>Lmax(L,'score'),fi,1],['Ø Punkte',L=>Lavg(L,'score'),f1,1],['Ø Halbierungen',L=>Lavg(L,'halves'),f1,-1],['Darts im Ziel',L=>Lq(L,'hd','darts'),fp,1]],
+  c40:[TRN,['Höchste Punktzahl',L=>Lmax(L,'score'),fi,1],['Ø Punkte',L=>Lavg(L,'score'),f1,1],['Ø gecheckte Finishes',L=>Lavg(L,'checked'),f1,1],['Ø Darts je Finish',L=>Lq(L,'dartsCo','checked'),f2,-1],['Checkout-Quote',L=>Lq(L,'checked','dad'),fp,1]]};
+const TCOMMON=[['Darts gesamt',L=>Ls(L,'darts'),fi,0],['Trainingszeit',L=>L.length?Ls(L,'dur'):null,fhms,0]];
+const tRowsOf=g=>[['g',TG[g].n],...TROWS[g],['g','Umfang'],...TCOMMON];
+const tDone=(pid,g,v)=>S.trainings.filter(x=>x.finished&&x.game===g&&(pid==='all'||x.pid===pid)&&(v==='all'||tVar(x)===v));
+function tCalc(pid,g,v,[a,b]){return tDone(pid,g,v).filter(x=>x.finished>=a&&x.finished<b).map(x=>({...tRun(x).stat,dur:tDur(x)}))}
+function tStatSeg(pid,g){const vars=[...new Set(tDone(pid,g,'all').map(tVar).filter(Boolean))],tv=ui.statTV||'all';
+  return `<div class="seg" role="group" aria-label="Trainingsspiel">${TGK.map(k=>`<button class="${g===k?'on':''}" data-a="statTG" data-v="${k}">${TG[k].n}</button>`).join('')}</div>
+    ${vars.length>1?`<div class="seg" role="group" aria-label="Variante">${['all',...vars].map(x=>`<button class="${tv===x?'on':''}" data-a="statTV" data-v="${esc(x)}">${x==='all'?'Alle Varianten':esc(x)}</button>`).join('')}</div>`:''}`}
+function tRecent(pid,g){const L=tDone(pid,g,ui.statTV||'all').sort((a,b)=>b.finished-a.finished).slice(0,10);
+  if(!L.length)return `<p class="muted">Noch kein abgeschlossenes Training ${esc(TG[g].n)}${pid==='all'?'':' für '+esc(pname(pid))}.</p>`;
+  return `<h2>Letzte Trainings</h2><div class="list">${L.map(x=>`<div class="row"><div class="grow"><b>${esc(TG[g].res(tRun(x).stat))}</b> <span class="muted small">${dstr(x.finished)}${pid==='all'?' · '+esc(pname(x.pid)):''}${tVar(x)?' · '+esc(tVar(x)):''}</span></div><button class="btn sm" data-a="tsum" data-v="${x.id}">Ansehen</button></div>`).join('')}</div>`}
+
+/* ---------- Training: Ansichten ---------- */
+function vTrain(){
+  const run=S.trainings.filter(x=>!x.finished).sort((a,b)=>tLast(b)-tLast(a)),fin=S.trainings.filter(x=>x.finished).sort((a,b)=>b.finished-a.finished);
+  const row=x=>{const st=tRun(x),G=TG[x.game],v=tVar(x);return `<div class="row"><div class="grow"><span class="cnum">${G.n}</span> <span class="muted small">${esc(pname(x.pid))}${v?' · '+esc(v):''} · ${x.finished?'beendet am '+dstr(x.finished):'gestartet '+dstr(x.created)}</span>
+    <div class="muted small">${x.finished?esc(G.res(st.stat)):'läuft: '+st.big+' '+esc(st.of)}</div></div>
+    ${x.finished?`<button class="btn" data-a="tsum" data-v="${x.id}">Ansehen</button>`:`<button class="btn pri" data-a="openT" data-v="${x.id}">Fortsetzen</button>`}
+    <button class="btn dan sm" data-a="delT" data-v="${x.id}">Löschen</button></div>`};
+  return `<div class="scr">${topbar('Training')}<div class="body"><div class="wrap">
+    <button class="btn pri big" data-a="tNewBtn">Neues Training</button>
+    <h2>Laufende Trainings</h2><div class="list">${run.map(row).join('')||'<div class="empty">Kein laufendes Training. Starte oben ein neues.</div>'}</div>
+    <h2>Abgeschlossene Trainings</h2><div class="list">${fin.map(row).join('')||'<div class="empty">Noch kein Training abgeschlossen.</div>'}</div>
+  </div></div></div>`}
+const tLast=x=>x.visits.length?x.visits[x.visits.length-1].t:x.created;
+function vTNew(){const n=ui.tNew,pl=S.players.filter(p=>!p.archived).sort(byName);
+  const opts=(TOPT[n.game]||[]).map(([key,lab,vals])=>`<h3 class="lab">${lab}</h3><div class="seg" role="group" aria-label="${lab}">${vals.map(([v,l])=>`<button class="${String(n.opts[key])===String(v)?'on':''}" data-a="tnO" data-v="${key}:${v}" aria-pressed="${String(n.opts[key])===String(v)}">${l}</button>`).join('')}</div>`).join('');
+  return `<div class="scr">${topbar('Neues Training','train')}<div class="body"><div class="wrap">
+    <h2 style="margin-top:0">Trainingsspiel</h2>
+    <div class="tgames">${TGK.map(k=>`<button class="tgc ${n.game===k?'on':''}" data-a="tnG" data-v="${k}" aria-pressed="${n.game===k}"><b>${TG[k].n}</b><span>${TG[k].d}</span></button>`).join('')}</div>
+    <h2>${TG[n.game].n}</h2><p class="hintp" style="max-width:70ch">${TG[n.game].rules(n.opts)}</p>${opts}
+    <h2>Spieler</h2>
+    <div class="psel">${pl.map(p=>`<button class="${n.pid===p.id?'on':''}" data-a="tnP" data-v="${p.id}" aria-pressed="${n.pid===p.id}"><span class="no">${n.pid===p.id?'✓':''}</span>${esc(p.name)}</button>`).join('')||'<p class="muted">Noch keine Spieler angelegt.</p>'}</div>
+    <div class="addp"><input type="text" id="tnname" placeholder="Neuen Spieler anlegen" maxlength="24" aria-label="Name des neuen Spielers"><button class="btn" data-a="tnAdd">Anlegen</button></div>
+    <div class="startbar"><button class="btn pri big" data-a="tnStart" ${n.pid?'':'disabled'}>Training starten</button><span class="muted">${n.pid?esc(pname(n.pid))+' spielt '+TG[n.game].n:'Spieler wählen'}</span></div>
+  </div></div></div>`}
+const tGrid=(p,big)=>`<div class="tgrid ${big?'big':''}" style="--tc:${p.cols}">${p.cells.map(c=>`<div class="tc ${c.c||''}"><b>${c.a||'&nbsp;'}</b>${c.b?`<small>${c.b}</small>`:''}</div>`).join('')}</div>`;
+function tPadTgt(tr,st){const p=st.pad,fin=!!tr.finished,lv=tr.visits[tr.visits.length-1],cur=lv&&lv.d.length<3?lv.d:[],n=p.btns.length+1;
+  const slots=[0,1,2].map(i=>`<span class="sl ${i===cur.length&&!fin?'next':''}">${cur[i]?dlabel(cur[i]):'&nbsp;'}</span>`).join('');
+  return `<section class="tpad n${n}" aria-label="Eingabe"><div class="tdisp"><span class="who">${fin?'Training beendet':esc(p.sub)}</span><span class="ttg">${p.lab}</span><span class="slots">${slots}</span></div>
+    <div class="tbtns">${p.btns.map(([f,k,t,c])=>`<button class="k tb ${c}" data-a="tHit" data-v="${f}:${k}" ${fin?'disabled':''}>${t}</button>`).join('')}<button class="k tb miss" data-a="tHit" data-v="0:1" ${fin?'disabled':''}>Daneben</button></div>
+    <button class="k lastk tund" data-a="last" ${tr.visits.length?'':'disabled'}>Rückgängig</button></section>`}
+function tPadFull(tr,st){const ed=ui.ed,fin=!!tr.finished,pv=st.pad.prev(ed.darts),lv=tr.visits[tr.visits.length-1];
+  const slots=[0,1,2].map(i=>{const d=ed.darts[i];if(!d)return `<span class="sl ${i===ed.darts.length&&ed.sel==null&&i<st.pad.max?'next':''}">${i<st.pad.max||fin?'&nbsp;':'–'}</span>`;
+    return `<button class="sl ${pv.cnt[i]?'':'void'} ${ed.sel===i?'sel':''}" data-a="slot" data-v="${i}" aria-pressed="${ed.sel===i}" aria-label="Dart ${i+1} ändern">${dlabel(d)}</button>`}).join('');
+  const who=fin?'Training beendet':ed.sel!=null&&ed.darts[ed.sel]?`Dart ${ed.sel+1} ändern`:esc(pv.who),lvs=lv?String(lv.d.reduce((s,[f,k])=>s+f*k,0)):'–';
+  let nums='';for(let i=1;i<=20;i++)nums+=`<button class="k" data-a="num" data-v="${i}">${i}</button>`;
+  return `<section class="pad" aria-label="Eingabe Dart für Dart"><button class="k dbl ${ed.mod===2?'armed':''}" data-a="mod" data-v="2" aria-pressed="${ed.mod===2}">Double</button>
+    <div class="disp"><span class="who">${who}</span><span class="slots">${slots}<em>${fin?'':pv.em}</em></span></div>
+    <button class="k trp ${ed.mod===3?'armed':''}" data-a="mod" data-v="3" aria-pressed="${ed.mod===3}">Triple</button>${nums}
+    <button class="k clr" data-a="clr">CLR</button><button class="k" data-a="bull">Bull</button>
+    <button class="k lastk" data-a="last" ${lv?'':'disabled'} aria-label="Letzte Aufnahme bearbeiten"><small>edit Last</small>${lvs}</button>
+    <button class="k" data-a="miss">Miss</button><button class="k ok" data-a="ok">OK</button></section>`}
+function vTGame(){const tr=tCur();if(!tr){ui.screen='train';return vTrain()}
+  const st=tRun(tr),G=TG[tr.game],lv=st.live&&!tr.finished&&ui.ed.darts.length?st.live(ui.ed.darts):null,v=tVar(tr);
+  const status=`<section class="status" aria-label="Stand"><div class="scored"><span class="big ${lv!=null?'live':''}">${lv!=null?lv:st.big}</span><span class="of">${esc(st.of)}</span></div>
+    <div class="trio">${st.trio.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div></section>`;
+  return `<div class="game"><div class="gbar"><button class="back" data-a="nav" data-v="train">← Training</button><span class="lbl vlbl"><b class="vleg">${G.n}</b> · ${esc(pname(tr.pid))}${v?' · '+esc(v):''}</span><span class="sp"></span><button class="btn sm" data-a="tRules">Regeln</button><button class="btn sm" data-a="tsum" data-v="${tr.id}">Auswertung</button></div>
+    <div class="tboard">${status}<section class="tprog" aria-label="Fortschritt"><div class="tph">${st.prog.t}</div>${tGrid(st.prog)}</section>${st.pad.type==='tgt'?tPadTgt(tr,st):tPadFull(tr,st)}</div></div>`}
+function vTSum(){const tr=S.trainings.find(x=>x.id===ui.tSumId);if(!tr){ui.screen='train';return vTrain()}
+  const st=tRun(tr),G=TG[tr.game],v=tVar(tr),[mk,mb,mf,ml]=G.mk;
+  const prev=tDone(tr.pid,tr.game,v||'all').filter(x=>x.id!==tr.id&&(!tr.finished||x.finished<tr.finished)).map(x=>tRun(x).stat).filter(s=>s[mk]!=null&&!(tr.game==='atc'&&!s.done));
+  const best=prev.length?(mb>0?Math.max(...prev.map(s=>s[mk])):Math.min(...prev.map(s=>s[mk]))):null,avg=prev.length?prev.reduce((s,x)=>s+x[mk],0)/prev.length:null;
+  const kv=[...st.kpis,['Trainingszeit',fhms(tDur(tr))],[`Bisher bestes (${ml})`,best==null?'–':mf(best)],[`Bisher Ø (${ml})`,avg==null?'–':f1(avg)]];
+  return `<div class="scr">${topbar('Training: '+G.n,'train')}<div class="body"><div class="wrap">
+    <p class="muted sumln">${esc(pname(tr.pid))}${v?' · '+esc(v):''} · ${dstr(tr.created)} · ${tr.finished?'beendet':'läuft noch'}</p>
+    ${tr.finished?`<p class="vmsc"><b>${esc(G.res(st.stat))}</b></p>`:''}
+    <div class="kv">${kv.map(([l,x])=>`<div><b>${x}</b><span>${l}</span></div>`).join('')}</div>
+    <div class="btns" style="margin-bottom:1rem">${tr.finished?`<button class="btn pri" data-a="tAgainId" data-v="${tr.id}">Nochmal spielen</button>`:`<button class="btn pri" data-a="openT" data-v="${tr.id}">Training fortsetzen</button>`}</div>
+    <h2>${st.prog.t}</h2>${tGrid(st.prog,true)}<p class="muted small">${st.prog.leg||''} Vergleichswerte: frühere abgeschlossene Trainings von ${esc(pname(tr.pid))}${v?' in derselben Variante':''}.</p>
+    <p class="muted small">${G.rules(tr.opts)}</p>
+  </div></div></div>`}
+function tModalHtml(m){const tr=tCur();if(!tr)return '';const G=TG[tr.game],st=tRun(tr);
+  if(m.type==='trules')return `<button class="x" data-a="closeM" aria-label="Schließen">×</button><h2>${G.n}</h2><p>${G.rules(tr.opts)}</p>`;
+  return `<h2>${G.n} beendet</h2><p class="vmsc"><b>${esc(G.res(st.stat))}</b></p><p class="muted">${st.kpis.map(([l,x])=>`${l}: ${x}`).join(' · ')}</p>
+    <div class="acts"><button class="btn" data-a="last">Letzte Eingabe korrigieren</button><button class="btn" data-a="tsum" data-v="${tr.id}">Zur Auswertung</button><button class="btn pri" data-a="tAgainId" data-v="${tr.id}">Nochmal</button></div>`}
+
 /* ---------- Dartscheibe als Logo ---------- */
 /* Logo wie das App-Icon: grüner Kreis, Scheibe mit schmalerem Zahlenring, Schriftzug X01k */
 function logoSvg(){const C=100,ord=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],inner=88*.78,outer=inner+(99-inner)*.6,f=99/outer,K=.78*f,NR=(inner+outer)/2*f;let p='',t='';
@@ -1045,13 +1348,16 @@ const topbar=(title,back='home')=>`<header class="top"><button class="back" data
 function vHome(){
   const run=S.games.filter(g=>!g.finished).sort((a,b)=>lastT(b)-lastT(a))[0];
   const rc=run?`<button class="runcard" data-a="openGame" data-v="${run.id}"><span>Laufende Challenge ${fi(run.target)}</span><b>${fi(Math.max(0,run.target-gTot(run)))}</b><span>Punkte übrig – weiterspielen</span></button>`:'';
+  const tl=S.trainings.filter(x=>!x.finished).sort((a,b)=>tLast(b)-tLast(a))[0],tst=tl&&tRun(tl);
+  const tc=tl?`<button class="runcard" data-a="openT" data-v="${tl.id}"><span>Laufendes Training ${TG[tl.game].n} · ${esc(pname(tl.pid))}</span><b>${tst.big}</b><span>${esc(tst.of)} – weiterspielen</span></button>`:'';
   const vr=S.matches.filter(m=>!m.finished).sort((a,b)=>mLast(b)-mLast(a))[0];
   const vc=vr?`<button class="runcard" data-a="openVs" data-v="${vr.id}"><span>Laufendes Match ${mTitle(vr)}${vr.sets?', Sätze':''}</span><b>${mScore(vr,mState(vr))}</b><span>${nSides(vr)===2?esc(sideFull(vr,0))+' gegen '+esc(sideFull(vr,1)):nSides(vr)+' Spieler'} – weiterspielen</span></button>`:'';
   return `<div class="scr"><div class="body"><div class="home">
     <div class="brand">${logoSvg()}<h1>X01k-<br>Challenge</h1><p class="muted">Alle zusammen gegen die große Zahl.</p></div>
-    <nav class="menu">${rc}${vc}
+    <nav class="menu">${rc}${vc}${tc}
       <button class="mi" data-a="nav" data-v="games"><b>Challenge</b><span>Alle gegen die große Zahl: neue Challenge starten, laufende fortsetzen, abgeschlossene ansehen</span></button>
       <button class="mi" data-a="nav" data-v="versus"><b>Versus</b><span>1 gegen 1: 301, 501 oder Cricket über Legs und Sätze</span></button>
+      <button class="mi" data-a="nav" data-v="train"><b>Training</b><span>Allein üben: Around the Clock, Bob's 27, 121 Checkout, Shanghai, Scoring, Halve It, Catch 40</span></button>
       <button class="mi" data-a="nav" data-v="players"><b>Spieler &amp; Statistiken</b><span>Spieler anlegen und archivieren, Auswertungen nach Modus und Zeitraum</span></button>
       <button class="mi" data-a="nav" data-v="settings"><b>Einstellungen</b><span>Eingabeart, Darstellung, Kacheln, Datensicherung</span></button>
     </nav></div></div></div>`}
@@ -1296,9 +1602,9 @@ function vPlayers(){
   const arch=S.players.filter(p=>p.archived).length;
   const list=S.players.filter(p=>ui.showArch||!p.archived).sort(byName);
   const pid=ui.statPlayer,per=ui.statPer,cols=per==='gesamt'?[0]:[0,1];
-  const vs=ui.statCat==='vs',vmode=ui.statVMode;
-  const res=cols.map(o=>vs?vCalc(pid,vmode,range(per,o)):calc(pid,ui.statMode,range(per,o)));
-  const RW=vs?VROWS.filter(rw=>{const c=vRowCat(rw);return !c||vmode==='all'||(c==='c')===(vmode==='cricket')}):ROWS;
+  const vs=ui.statCat==='vs',vmode=ui.statVMode,trn=ui.statCat==='tr',tg=ui.statTG||'atc';
+  const res=cols.map(o=>trn?tCalc(pid,tg,ui.statTV||'all',range(per,o)):vs?vCalc(pid,vmode,range(per,o)):calc(pid,ui.statMode,range(per,o)));
+  const RW=trn?tRowsOf(tg):vs?VROWS.filter(rw=>{const c=vRowCat(rw);return !c||vmode==='all'||(c==='c')===(vmode==='cricket')}):ROWS;
   const body=RW.map(rw=>{if(rw[0]==='g')return `<tr class="grp"><td colspan="${cols.length+1}">${rw[1]}</td></tr>`;
     const vals=res.map(rw[1]);let best=-1;
     if(rw[3]&&vals.length===2&&vals[0]!=null&&vals[1]!=null&&vals[0]!==vals[1])best=(rw[3]>0?vals[0]>vals[1]:vals[0]<vals[1])?0:1;
@@ -1312,12 +1618,12 @@ function vPlayers(){
     </div>
     <div>
       <h2 style="margin-top:0">${pid==='all'?'Alle Spieler':esc(pname(pid))}</h2>
-      <div class="tabs" role="tablist" aria-label="Rubrik">${[['ch','Challenge'],['vs','Versus']].map(([k,l])=>`<button role="tab" aria-selected="${ui.statCat===k}" class="${ui.statCat===k?'on':''}" data-a="statCat" data-v="${k}">${l}</button>`).join('')}</div>
-      ${vs?`<div class="seg" role="group" aria-label="Spielmodus">${[['all','Alle Modi'],...VMODES].map(([k,l])=>`<button class="${vmode===k?'on':''}" data-a="statVMode" data-v="${k}">${l}</button>`).join('')}</div>`
+      <div class="tabs" role="tablist" aria-label="Rubrik">${[['ch','Challenge'],['vs','Versus'],['tr','Training']].map(([k,l])=>`<button role="tab" aria-selected="${ui.statCat===k}" class="${ui.statCat===k?'on':''}" data-a="statCat" data-v="${k}">${l}</button>`).join('')}</div>
+      ${trn?tStatSeg(pid,tg):vs?`<div class="seg" role="group" aria-label="Spielmodus">${[['all','Alle Modi'],...VMODES].map(([k,l])=>`<button class="${vmode===k?'on':''}" data-a="statVMode" data-v="${k}">${l}</button>`).join('')}</div>`
       :`<div class="seg" role="group" aria-label="Spielmodus"><button class="${ui.statMode==='all'?'on':''}" data-a="statMode" data-v="all">Alle Modi</button>${TARGETS.map(t=>`<button class="${ui.statMode==String(t)?'on':''} ${isEx(t)?'ex':''}" data-a="statMode" data-v="${t}">${fk(t)}</button>`).join('')}</div>`}
       <div class="tabs" role="tablist">${[['tag','Tag'],['monat','Monat'],['jahr','Jahr'],['gesamt','Gesamt']].map(([k,l])=>`<button role="tab" aria-selected="${per===k}" class="${per===k?'on':''}" data-a="statPer" data-v="${k}">${l}</button>`).join('')}</div>
       <div class="tblwrap"><table class="st"><thead><tr><th></th>${cols.map(o=>`<th>${rangeLabel(per,o)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
-      <p class="muted small">Grün markiert ist der jeweils bessere Wert im Vergleich der beiden Zeiträume.${vs?' Checkout-Quote = gewonnene Legs geteilt durch Darts, die auf einen mit einem Dart möglichen Finish geworfen wurden.':''}</p>
+      <p class="muted small">Grün markiert ist der jeweils bessere Wert im Vergleich der beiden Zeiträume.${vs?' Checkout-Quote = gewonnene Legs geteilt durch Darts, die auf einen mit einem Dart möglichen Finish geworfen wurden.':''}${trn?' Gezählt werden abgeschlossene Trainings, zugeordnet nach dem Tag des Abschlusses.'+(tg==='c40'||tg==='c121'?' Checkout-Quote = Checkouts geteilt durch Darts, die auf einen mit einem Dart möglichen Finish geworfen wurden.':''):''}</p>${trn?tRecent(pid,tg):''}
     </div></div></div></div></div>`}
 
 /* Sortierbare Liste: oben die angezeigten Kennzahlen in Reihenfolge der Wichtigkeit, darunter die übrigen */
@@ -1395,12 +1701,13 @@ function vModal(){const m=ui.modal;if(!m)return '';let h='';
   else if(m.type==='vlogm')h=vLogModal(m);
   else if(m.type==='vleg'||m.type==='vwin')h=vModalHtml(m);
   else if(m.type==='vsin')h=vSumModal(m);
+  else if(m.type==='tfin'||m.type==='trules')h=tModalHtml(m);
   else if(m.type==='export')h=`<h2>Daten exportieren</h2><p class="muted small">Im Prototyp als Text zum Kopieren. In der installierten App wird daraus ein Datei-Download.</p><textarea id="expta" readonly>${esc(JSON.stringify(S))}</textarea><div class="acts"><button class="btn" data-a="closeM">Schließen</button><button class="btn pri" data-a="copy">Kopieren</button></div>`;
   else if(m.type==='import')h=`<h2>Daten importieren</h2><p class="muted small">Exportierten Text hier einfügen. Die vorhandenen Daten werden ersetzt.</p><textarea id="impta"></textarea><div class="acts"><button class="btn" data-a="closeM">Abbrechen</button><button class="btn pri" data-a="doImp">Importieren</button></div>`;
   return `<div class="ov"><div class="mod ${m.type==='pstat'||m.type==='vpstat'||m.type==='vlogm'||m.type==='parts'?'wide':''}" role="dialog" aria-modal="true">${h}</div></div>`}
 
 /* ---------- Rendern ---------- */
-const $app=document.getElementById('app');let lastScr=null;const isPlay=()=>ui.screen==='game'||ui.screen==='vgame';
+const $app=document.getElementById('app');let lastScr=null;const isPlay=()=>ui.screen==='game'||ui.screen==='vgame'||ui.screen==='tgame';
 /* Kachelinhalte verkleinern, bis sie in ihren Platz passen */
 let fitKey='',fitVal=1;
 /* Spielansicht ohne Scrollen: Kennzahl-Zeilen von unten ausblenden, bis alles in sein Feld passt.
@@ -1444,7 +1751,7 @@ async function applyOrient(manual){const o=screen.orientation,m=S.settings.orien
 if(document.fonts)document.fonts.ready.then(()=>{fitKey='';if(ui.screen==='game'||ui.screen==='vgame')render()});
 function render(){
   const keep=lastScr===ui.screen,sc=[...$app.querySelectorAll('.body,.board,.vboard,.mod')].map(e=>e.scrollTop);
-  let h;switch(ui.screen){case 'games':h=vGames();break;case 'new':h=vNew();break;case 'game':h=vGame();break;case 'sum':h=vSum();break;case 'players':h=vPlayers();break;case 'settings':h=vSettings();break;case 'versus':h=vVersus();break;case 'vnew':h=vVsNew();break;case 'vgame':h=vVsGame();break;case 'vsum':h=vVsSum();break;default:h=vHome()}
+  let h;switch(ui.screen){case 'games':h=vGames();break;case 'new':h=vNew();break;case 'game':h=vGame();break;case 'sum':h=vSum();break;case 'players':h=vPlayers();break;case 'settings':h=vSettings();break;case 'versus':h=vVersus();break;case 'vnew':h=vVsNew();break;case 'vgame':h=vVsGame();break;case 'vsum':h=vVsSum();break;case 'train':h=vTrain();break;case 'tnew':h=vTNew();break;case 'tgame':h=vTGame();break;case 'tsum':h=vTSum();break;default:h=vHome()}
   $app.innerHTML=h+vModal();
   if(keep)[...$app.querySelectorAll('.body,.board,.vboard,.mod')].forEach((e,i)=>{if(sc[i])e.scrollTop=sc[i]});
   if(ui.screen==='game')fitTiles();if(ui.screen==='vgame')fitVs();if(ui.screen==='sum')drawTrend();lastScr=ui.screen}
@@ -1464,7 +1771,7 @@ function advance(g){const len=g.parts.length;if(!g.active.length){g.cur=null;ret
 function pushVisit(g,v){g.visits.push(v);clearEd();if(g.out?gTot(g)===g.target:gTot(g)>=g.target){g.finished=Date.now();ui.modal={type:'finish'}}else advance(g);save();render()}
 function canThrow(g){if(g.finished){toast('Die Challenge ist geschafft. Mit „Last“ lässt sich die letzte Aufnahme korrigieren.');return false}
   if(!g.cur){toast('Kein Spieler aktiv. Oben in der Leiste einen Spieler antippen.');return false}return true}
-function dart(s,m){if(ui.screen==='vgame')return vDart(s,m);const g=game();if(!canThrow(g))return;
+function dart(s,m){if(ui.screen==='tgame')return tDart(s,m);if(ui.screen==='vgame')return vDart(s,m);const g=game();if(!canThrow(g))return;
   if(ui.ed.sel!=null&&ui.ed.darts[ui.ed.sel]){ui.ed.darts[ui.ed.sel]=[s,m];ui.ed.sel=null;ui.ed.mod=1;render();return}
   if(ui.ed.darts.length>=3){toast('Drei Darts eingetragen. Mit OK bestätigen, mit CLR löschen oder einen Dart antippen, um ihn zu ändern.');return}
   if(g.out&&ui.ed.darts.length){const r=chEval(g,ui.ed.darts,isIn(g,g.cur));if(r.end){toast(r.bust?'Bust: Die Aufnahme ist beendet. Mit OK bestätigen.':'Checkout! Mit OK bestätigen.');return}}
@@ -1548,14 +1855,28 @@ const A={
   miss(){dart(0,1)},
   clr(){clearEd();render()},
   slot(i){i=+i;ui.ed.sel=ui.ed.sel===i?null:i;ui.ed.mod=1;render()},
-  ok(){if(ui.screen==='vgame'){const m=vm();return m&&vIn(m)==='total'?vCommitTotal():vCommit()}gIn(game())==='darts'?commitDarts():commitTotal()},
-  last(){if(ui.screen==='vgame')return vUndo();undoVisit()},
+  ok(){if(ui.screen==='tgame')return tCommit();if(ui.screen==='vgame'){const m=vm();return m&&vIn(m)==='total'?vCommitTotal():vCommit()}gIn(game())==='darts'?commitDarts():commitTotal()},
+  last(){if(ui.screen==='tgame')return tUndo();if(ui.screen==='vgame')return vUndo();undoVisit()},
   dig(v){if(ui.ed.total.length>=3)return;ui.ed.total=(ui.ed.total==='0'?'':ui.ed.total)+v;render()},
   quick(v){ui.ed.total=String(v);render()},
   bs(){ui.ed.total=ui.ed.total.slice(0,-1);render()},
   ci(k){const v=ui.modal.v,g=game();ui.modal=null;v.pre=+k-1;v.ci=true;chSumNext(g,v,'co')},
   chco(k){const mo=ui.modal,g=game(),v=mo.v;ui.modal=null;if(k==='bust'){toast('Bust: Die Aufnahme zählt 0 Punkte.');pushVisit(g,{...v,s:0,bust:true,raw:v.s});return}v.n=+k;pushVisit(g,v)},
   closeM(){ui.modal=null;render()},
+  openT(id){ui.modal=null;ui.tId=id;clearEd();ui.screen='tgame';go()},
+  tsum(id){ui.modal=null;ui.tSumId=id;ui.screen='tsum';go()},
+  tNewBtn(){const l=S.settings.trLast||{},g=TG[l.game]?l.game:'atc';ui.tNew={game:g,pid:l.pid&&S.players.some(p=>p.id===l.pid&&!p.archived)?l.pid:null,opts:{...(TDEF[g]||{}),...(l.game===g&&l.opts?l.opts:{})}};ui.modal=null;ui.screen='tnew';go()},
+  tnG(k){ui.tNew.game=k;const l=S.settings.trLast;ui.tNew.opts={...(TDEF[k]||{}),...(l&&l.game===k&&l.opts?l.opts:{})};render()},
+  tnO(v){const i=v.indexOf(':'),key=v.slice(0,i),x=v.slice(i+1);ui.tNew.opts[key]=x==='true'?true:x==='false'?false:isNaN(+x)?x:+x;render()},
+  tnP(id){ui.tNew.pid=id;render()},
+  tnAdd(){const p=addPlayer(document.getElementById('tnname').value);if(p){ui.tNew.pid=p.id;render()}},
+  tnStart(){const n=ui.tNew;if(!n.pid)return;const x=tNewSession(n.game,n.pid,n.opts);S.trainings.push(x);S.settings.trLast={game:n.game,pid:n.pid,opts:{...n.opts}};save();A.openT(x.id)},
+  tAgainId(id){const o=S.trainings.find(x=>x.id===id)||tCur();if(!o)return;const x=tNewSession(o.game,o.pid,o.opts);S.trainings.push(x);save();A.openT(x.id)},
+  delT(id){confirmM('Training löschen?','Alle Eingaben dieses Trainings gehen verloren, auch in den Statistiken.','Löschen',()=>{S.trainings=S.trainings.filter(x=>x.id!==id);save()})},
+  tHit(v){tHit(v)},
+  tRules(){ui.modal={type:'trules'};render()},
+  statTG(v){ui.statTG=v;ui.statTV='all';render()},
+  statTV(v){ui.statTV=v;render()},
   trK(k){const t=ui.tr,i=t.keys.indexOf(k);if(i>=0){t.keys.splice(i,1);delete t.kc[k]}
     else if(t.keys.length>=8)toast('Höchstens 8 Kennzahlen gleichzeitig im Verlauf.');else{t.keys.push(k);trSlot(t.kc,k,t.keys)}render()},
   trS(v){const t=ui.tr,i=t.subs.indexOf(v);if(i>=0){if(t.subs.length===1){toast('Mindestens eine Auswahl bleibt bestehen.');return}t.subs.splice(i,1);delete t.sc[v]}
@@ -1625,12 +1946,12 @@ const A={
   imp(){ui.modal={type:'import'};render()},
   doImp(){let d;try{d=JSON.parse(document.getElementById('impta').value)}catch(e){toast('Das ist kein gültiger Export-Text.');return}
     if(!d||!Array.isArray(d.players)||!Array.isArray(d.games)){toast('Der Text enthält keine X01k-Daten.');return}
-    confirmM('Daten ersetzen?','Alle Spieler, Challenges, Matches und Einstellungen auf diesem Gerät werden durch die importierten Daten ersetzt.','Ersetzen',()=>{S=d;if(!Array.isArray(S.matches))S.matches=[];S.settings=normSet(d.settings);applyTheme();save();toast('Daten importiert.')})},
+    confirmM('Daten ersetzen?','Alle Spieler, Challenges, Matches und Einstellungen auf diesem Gerät werden durch die importierten Daten ersetzt.','Ersetzen',()=>{S=d;if(!Array.isArray(S.matches))S.matches=[];if(!Array.isArray(S.trainings))S.trainings=[];S.settings=normSet(d.settings);applyTheme();save();toast('Daten importiert.')})},
   demo(){makeDemo();save();toast('Demodaten erzeugt: 7 Spieler, zwei Challenges und acht Versus-Matches.');render()},
-  wipe(){confirmM('Alle Daten löschen?','Spieler, Challenges, Matches und Statistiken werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.','Alles löschen',()=>{S={v:1,players:[],games:[],matches:[],settings:defs()};applyTheme();save()})}
+  wipe(){confirmM('Alle Daten löschen?','Spieler, Challenges, Matches und Statistiken werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.','Alles löschen',()=>{S={v:1,players:[],games:[],matches:[],trainings:[],settings:defs()};applyTheme();save()})}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=A[el.dataset.a];if(f)f(el.dataset.v,el)});
-document.addEventListener('keydown',e=>{if(ui.modal&&['pstat','vpstat','vlogm'].includes(ui.modal.type)){const nv={pstat:A.pnav,vpstat:A.vpnav,vlogm:A.vlnav}[ui.modal.type];if(e.key==='ArrowLeft')return nv(-1);if(e.key==='ArrowRight')return nv(1);if(e.key==='Escape')return A.closeM()}if(e.key!=='Enter')return;if(e.target.id==='np')A.addP();if(e.target.id==='pnew')A.pNew();if(e.target.id==='ngname')A.ngAdd();if(e.target.id==='vnname')A.vnAdd()});
+document.addEventListener('keydown',e=>{if(ui.modal&&['pstat','vpstat','vlogm'].includes(ui.modal.type)){const nv={pstat:A.pnav,vpstat:A.vpnav,vlogm:A.vlnav}[ui.modal.type];if(e.key==='ArrowLeft')return nv(-1);if(e.key==='ArrowRight')return nv(1);if(e.key==='Escape')return A.closeM()}if(e.key!=='Enter')return;if(e.target.id==='np')A.addP();if(e.target.id==='pnew')A.pNew();if(e.target.id==='ngname')A.ngAdd();if(e.target.id==='vnname')A.vnAdd();if(e.target.id==='tnname')A.tnAdd()});
 
 /* ---------- Schriften: lokale Dateien, sonst Google Fonts ---------- */
 if(document.fonts){const gf=()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap';document.head.appendChild(l);l.onload=()=>{fitKey='';if(ui.screen==='game'||ui.screen==='vgame')render()}};
@@ -1654,7 +1975,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()})}).catch(()=>{})}
 
 (async()=>{await DB.open();const st=await loadAll();
-  if(st&&Array.isArray(st.players))S=st;if(!Array.isArray(S.matches))S.matches=[];S.settings=normSet(S.settings);applyTheme();applyOrient(false);render()})();
+  if(st&&Array.isArray(st.players))S=st;if(!Array.isArray(S.matches))S.matches=[];if(!Array.isArray(S.trainings))S.trainings=[];S.settings=normSet(S.settings);applyTheme();applyOrient(false);render()})();
 </script>
 </body>
 </html>
