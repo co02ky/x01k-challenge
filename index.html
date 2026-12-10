@@ -472,7 +472,17 @@ h3.lab{font-size:1rem;margin:.9rem 0 .4rem}
 .tbtns{display:grid;gap:4px;grid-auto-rows:minmax(0,1fr);min-height:0}
 .tpad.n1 .tbtns{grid-template-columns:1fr}.tpad.n2 .tbtns{grid-template-columns:1.4fr 1fr}.tpad.n3 .tbtns{grid-template-columns:repeat(3,1fr)}.tpad.n4 .tbtns{grid-template-columns:1fr 1fr}
 .k.tb{font-size:calc(var(--kfs)*1.45);padding:.3rem;text-align:center;line-height:1.1}
-.k.tb.hit{background:var(--green);color:#fff}.k.tb.dbl{color:var(--red)}.k.tb.trp{color:var(--green)}.k.tb.miss{color:var(--muted)}
+.k.tb.hit{background:var(--green);color:#fff}
+.k.tb .tnx{display:block;font-family:var(--body);font-size:max(.85rem,calc(var(--kfs)*.55));font-weight:500;color:var(--muted);margin-top:.3rem}
+.tbd{flex:1 1 0;min-height:0;width:100%}
+.tbd .bn{font-family:var(--cond);font-weight:600;font-size:11px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.tbd .bn.cur{font-weight:700;font-size:12px;fill:#1c201d}.tbd .bn.sk{fill:var(--muted)}
+.tbd .bd{font-family:var(--cond);font-weight:600;font-size:8px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}.tbd .bd.inv{fill:#fff}
+.tleg{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem .9rem;font-size:.8rem;color:var(--muted)}
+.tleg span{display:inline-flex;align-items:center;gap:.3rem}.tleg i{width:.8rem;height:.8rem;border-radius:2px;display:inline-block}
+.tleg i.lsk{background:repeating-linear-gradient(45deg,var(--line) 0 2px,var(--surface) 2px 4px)}
+
+.tc.sk{background:transparent;box-shadow:inset 0 0 0 2px var(--line);color:var(--muted)}.k.tb.dbl{color:var(--red)}.k.tb.trp{color:var(--green)}.k.tb.miss{color:var(--muted)}
 .k.tund{font-size:calc(var(--kfs)*1.05)}
 @media (orientation:portrait){
   .tboard{grid-template-columns:1fr;grid-template-rows:auto minmax(4.5rem,1fr) auto;grid-template-areas:"st" "pr" "pd"}
@@ -493,6 +503,32 @@ h3.lab{font-size:1rem;margin:.9rem 0 .4rem}
   .tph{font-size:.9rem}
 }
 
+/* Training auf Handys hochkant: Status einzeilig, Legende aus, Tasten groß, der Rest für Fortschritt bzw. Scheibe */
+@media (orientation:portrait) and (max-height:1000px){
+  .tleg{display:none}
+  .game .tboard .tpad{height:min(46vh,34rem)}
+  .game .tboard .status{flex-direction:row;align-items:center;gap:.8rem;padding:.45rem .8rem}
+  .game .tboard .scored{flex:none;max-width:42%}.game .tboard .scored .big{font-size:2.3rem}.game .tboard .scored .of{font-size:.78rem;line-height:1.15}
+  .game .tboard .status .bar{display:none}.game .tboard .trio{flex:1}.game .tboard .trio b{font-size:1rem}.game .tboard .trio span{font-size:.78rem}
+}
+/* Heatmap */
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:.8rem}
+.hcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.45rem}
+.hh{display:flex;align-items:center;gap:.5rem}.hh i{width:.9rem;height:.9rem;border-radius:3px}.hh b{font-family:var(--cond);font-size:1.3rem;font-weight:600}.hh span{margin-left:auto}
+.hbd{width:100%;max-width:24rem;align-self:center}
+.hbd .bn{font-family:var(--cond);font-weight:600;font-size:11px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.hbd path,.hbd circle{cursor:pointer}.hbd .hsel{stroke:var(--ink)!important;stroke-width:1.8!important}
+.hleg{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:var(--muted)}.hleg i{flex:1;height:.6rem;border-radius:3px}
+.htop{display:flex;flex-wrap:wrap;gap:.2rem .9rem;font-size:.9rem;font-variant-numeric:tabular-nums}
+.hinfo{margin:0;min-height:1.2em}
+.trt.notr .tcol{display:none}
+.trpk{margin-bottom:.4rem}.trpk button{font-size:.85rem;padding:.3rem .6rem}
+.mod .hgrid{grid-template-columns:1fr}.mod .hbd{max-width:20rem}
+/* Hauptmenü: Zahnrad oben rechts für die Einstellungen */
+.homescr{position:relative}
+.gear{position:absolute;top:.6rem;right:.8rem;z-index:2;width:3.4rem;height:3.4rem;padding:.45rem;border:0;background:none;color:var(--green);border-radius:50%}
+.gear svg{width:100%;height:100%;display:block}
+.gear:hover{background:var(--green-soft)}.gear:active{background:color-mix(in srgb,var(--green) 22%,transparent)}
 /* Modal + toast */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:20}
 .mod{background:var(--surface);border-radius:12px;padding:1.25rem 1.3rem;max-width:33.75rem;width:100%;max-height:90%;overflow:auto}
@@ -1091,18 +1127,50 @@ function tSig(x){const l=x.visits[x.visits.length-1];return x.visits.length+'|'+
 
 /* Around the Clock */
 const atcHit=(mode,t,f,k)=>f===t&&f>0&&(t===25?(mode==='double'?k===2:true):mode==='double'?k===2:mode==='triple'?k===3:true);
-function runATC(tr){const o=tr.opts,T=[...Array(20)].map((_,i)=>i+1).concat(o.bull?[25]:[]),need=T.map(()=>0);let i=0,darts=0;
-  for(const [f,k] of tFlat(tr)){if(i>=T.length)break;darts++;need[i]++;if(atcHit(o.mode,T[i],f,k))i++}
+/* Reihenfolge: aufsteigend 1–20 oder im Uhrzeigersinn; beide starten bei der 1.
+   Überspringen (nur bei „Alle Segmente“): Single = nächstes Feld, Double = ein Feld überspringen, Triple = zwei Felder überspringen.
+   Bull kann nicht übersprungen werden. Ältere Trainings ohne diese Einstellungen laufen wie bisher (aufsteigend, ohne Überspringen). */
+const CLOCK=[1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5,20];
+function atcSeq(o){return (o.order==='clock'?CLOCK:[...Array(20)].map((_,i)=>i+1)).concat(o.bull?[25]:[])}
+const atcSkip=o=>o.mode==='any'&&!!o.skip;
+function atcStep(o,T,i,k){if(!atcSkip(o)||T[i]===25)return i+1;const b=T.indexOf(25),n=i+(k===3?3:k===2?2:1);return b>=0?Math.min(n,b):n}
+function runATC(tr){const o=tr.opts,T=atcSeq(o),need=T.map(()=>0),skip=T.map(()=>false);let i=0,darts=0,hits=0;
+  for(const [f,k] of tFlat(tr)){if(i>=T.length)break;darts++;need[i]++;if(atcHit(o.mode,T[i],f,k)){hits++;const n=atcStep(o,T,i,k);for(let j=i+1;j<n&&j<T.length;j++)skip[j]=true;i=n}}
   const done=i>=T.length,tg=T[i],lab=t=>t===25?'Bull':o.mode==='double'?'D'+t:o.mode==='triple'?'T'+t:String(t);
+  const nx=k=>{const n=atcStep(o,T,i,k);return n>=T.length?'Ziel':lab(T[n])};
+  const sk=atcSkip(o)&&tg!==25,bt=(k,txt,cls)=>[tg,k,sk?`${txt}<small class="tnx">weiter mit ${nx(k)}</small>`:txt,cls];
   const btns=done?[]:tg===25?(o.mode==='double'?[[25,2,'Treffer Bull','hit']]:[[25,1,'25 (Single-Bull)',''],[25,2,'Bull (50)','dbl']])
-    :o.mode==='double'?[[tg,2,'Treffer D'+tg,'hit']]:o.mode==='triple'?[[tg,3,'Treffer T'+tg,'hit']]:[[tg,1,'Single '+tg,''],[tg,2,'Double '+tg,'dbl'],[tg,3,'Triple '+tg,'trp']];
-  const q=fp(tQ(i,darts)),avgF=i?f1(darts/i):'–';
+    :o.mode==='double'?[[tg,2,'Treffer D'+tg,'hit']]:o.mode==='triple'?[[tg,3,'Treffer T'+tg,'hit']]:[bt(1,'Single '+tg,''),bt(2,'Double '+tg,'dbl'),bt(3,'Triple '+tg,'trp')];
+  const fd=need.filter((_,j)=>j<i&&!skip[j]).length,q=fp(tQ(hits,darts)),avgF=i?f1(darts/i):'–';
   return {done,big:fi(darts),of:done?'Darts – geschafft!':'Darts bisher',trio:[[`${i}/${T.length}`,'Felder'],[q,'Trefferquote'],[avgF,'Ø Darts je Feld']],
-    prog:{t:'Felder (Zahl unten: benötigte Darts)',cols:7,leg:'Dunkelgrün: mit dem 1. Dart, mittel: 2 bis 3 Darts, hell: mehr Darts.',
-      cells:T.map((t,j)=>({a:lab(t),b:need[j]?need[j]+' D':'',c:j<i?(need[j]<=1?'g3':need[j]<=3?'g2':'g1'):j===i?'cur':''}))},
-    pad:{type:'tgt',lab:done?'Geschafft':lab(tg),sub:done?'Alle Felder getroffen':`Ziel – Feld ${i+1} von ${T.length}`,btns},
-    kpis:[['Darts',fi(darts)],['Trefferquote',q],['Ø Darts je Feld',avgF]],
-    stat:{darts,hits:i,fields:T.length,done}}}
+    prog:{t:o.order==='clock'?'Felder im Uhrzeigersinn (unten: benötigte Darts)':'Felder (unten: benötigte Darts)',cols:7,leg:'Dunkelgrün: mit dem 1. Dart, mittel: 2 bis 3 Darts, hell: mehr Darts, gestrichelt (↷): übersprungen.',
+      cells:T.map((t,j)=>({a:lab(t),b:skip[j]?'↷':need[j]?need[j]+' D':'',c:skip[j]?'sk':j<i?(need[j]<=1?'g3':need[j]<=3?'g2':'g1'):j===i?'cur':''}))},
+    pad:{type:'tgt',lab:done?'Geschafft':lab(tg),sub:done?'Alle Felder geschafft':`Ziel – Feld ${i+1} von ${T.length}`,btns},
+    kpis:[['Darts',fi(darts)],['Trefferquote',q],['Ø Darts je Feld',avgF],...(atcSkip(o)?[['Übersprungene Felder',fi(skip.filter(Boolean).length)]]:[])],
+    board:{T,need,skip,i,done,mode:o.mode},
+    stat:{darts,hits,fields:T.length,done,played:fd}}}
+
+/* Around the Clock: Fortschritt als Dartscheibe. Grün = geschafft (je dunkler, desto weniger Darts), Orange = aktuelles Ziel
+   (bei „Nur Doubles/Triples“ ist der Zielring kräftig orange), umrandet hell = übersprungen. Zahl im Segment = benötigte Darts. */
+const BORD=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],AMB='#f2a600';
+function atcBoard(B){const C=100,R=76,bo=.12,bi=.05,ti=.56,to=.66,di=.89,pt=(r,a)=>(C+Math.cos(a)*r).toFixed(2)+' '+(C+Math.sin(a)*r).toFixed(2);
+  const arc=(r0,r1,a0,a1,f)=>{r0*=R;r1*=R;return `<path d="M${pt(r1,a0)}A${r1} ${r1} 0 0 1 ${pt(r1,a1)}L${pt(r0,a1)}A${r0} ${r0} 0 0 0 ${pt(r0,a0)}Z" style="fill:${f}"/>`};
+  const st=n=>{const j=B.T.indexOf(n);if(j<0)return {s:'off'};if(B.skip[j])return {s:'sk'};if(j<B.i)return {s:B.need[j]<=1?'g3':B.need[j]<=3?'g2':'g1',d:B.need[j]};if(j===B.i&&!B.done)return {s:'cur',d:B.need[j]};return {s:'up'}};
+  const col={g3:'var(--green)',g2:'color-mix(in srgb,var(--green) 52%,var(--surface))',g1:'color-mix(in srgb,var(--green) 22%,var(--surface))',sk:'url(#tbh)',cur:`color-mix(in srgb,${AMB} 32%,var(--surface))`};
+  const base=k=>k%2?'color-mix(in srgb,var(--surface2) 82%,var(--ink) 12%)':'var(--surface2)';
+  let p='',t='';
+  BORD.forEach((n,k)=>{const a0=(k*18-99)*Math.PI/180,a1=a0+Math.PI/10,am=a0+Math.PI/20,S=st(n),f=S.s==='up'||S.s==='off'?base(k):col[S.s];
+    const rf=ring=>S.s==='cur'&&(B.mode==='any'||(B.mode==='double'&&ring==='d')||(B.mode==='triple'&&ring==='t'))?AMB:f;
+    p+=arc(bo,ti,a0,a1,rf('s'))+arc(ti,to,a0,a1,rf('t'))+arc(to,di,a0,a1,rf('s'))+arc(di,1,a0,a1,rf('d'));
+    const lx=(C+Math.cos(am)*(R+12)).toFixed(1),ly=(C+Math.sin(am)*(R+12)).toFixed(1);
+    t+=(S.s==='cur'?`<circle cx="${lx}" cy="${ly}" r="8.5" style="fill:${AMB}"/>`:'')+`<text class="bn ${S.s==='cur'?'cur':S.s==='sk'?'sk':''}" x="${lx}" y="${ly}">${n}</text>`;
+    const mark=S.s==='sk'?'↷':S.d&&S.s!=='cur'?String(S.d):'';
+    if(mark)t+=`<text class="bd ${S.s==='g3'?'inv':''}" x="${(C+Math.cos(am)*R*.78).toFixed(1)}" y="${(C+Math.sin(am)*R*.78).toFixed(1)}">${mark}</text>`});
+  const sb=st(25),bf=sb.s==='up'||sb.s==='off'?'var(--surface2)':col[sb.s],bIn=sb.s==='cur'?AMB:bf,bOut=sb.s==='cur'&&B.mode!=='double'?AMB:bf;
+  const bull=`<circle cx="100" cy="100" r="${bo*R}" style="fill:${bOut}"/><circle cx="100" cy="100" r="${bi*R}" style="fill:${bIn}"/>`;
+  const bt=sb.s!=='off'&&sb.d&&sb.s!=='cur'?`<text class="bd ${sb.s==='g3'?'inv':''}" x="100" y="100">${sb.d}</text>`:'';
+  return `<svg class="tbd" viewBox="0 0 200 200" role="img" aria-label="Dartscheibe mit Fortschritt"><defs><pattern id="tbh" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" style="fill:var(--surface)"/><line x1="0" y1="0" x2="0" y2="4" style="stroke:var(--line);stroke-width:1.6"/></pattern></defs><circle cx="100" cy="100" r="99" style="fill:var(--surface)"/><g style="stroke:var(--surface);stroke-width:.9">${p}${bull}</g>${t}${bt}</svg>
+    <div class="tleg"><span><i style="background:var(--green)"></i>geschafft</span><span><i style="background:${AMB}"></i>aktuelles Ziel</span><span><i class="lsk"></i>übersprungen</span><span>Zahl im Segment: benötigte Darts</span></div>`}
 
 /* Bob's 27 */
 function runBob(tr){const T=[...Array(20)].map((_,i)=>i+1).concat([25]),res=[];let sc=27,r=0,n=0,h=0,dead=false,hits=0,darts=0;
@@ -1194,8 +1262,8 @@ function runC121(tr){const F=finRun(tr),A=F.att,ck=A.filter(a=>a.co),best=ck.len
     stat:{best,cos:ck.length,att:A.length,dartsCo:dCo,dad,darts:F.darts}}}
 
 const TG={
-  atc:{n:'Around the Clock',run:runATC,tgt:true,d:'Felder 1 bis 20 der Reihe nach treffen',mk:['darts',-1,fi,'Darts'],res:s=>`${s.darts} Darts${s.done?'':' (nicht beendet)'}`,
-    rules:o=>`Die Felder 1 bis 20 der Reihe nach treffen${o.bull?', zum Schluss Bull':''}. ${o.mode==='double'?'Es zählt nur das Doppel des Feldes.':o.mode==='triple'?'Es zählt nur das Triple des Feldes'+(o.bull?', bei Bull 25 oder 50':'')+'.':'Jedes Segment des Feldes zählt (Single, Double oder Triple).'} Erst nach einem Treffer geht es zum nächsten Feld. Ziel: mit möglichst wenigen Darts durchkommen. Eingabe: pro Dart den Treffer oder „Daneben“ antippen.`},
+  atc:{n:'Around the Clock',run:runATC,tgt:true,d:'Felder der Reihe nach, aufsteigend oder im Uhrzeigersinn',mk:['darts',-1,fi,'Darts'],res:s=>`${s.darts} Darts${s.done?'':' (nicht beendet)'}`,
+    rules:o=>`Die Felder ${o.order==='clock'?'im Uhrzeigersinn ab der 1 (1, 18, 4, 13, 6 … zuletzt die 20)':'1 bis 20 aufsteigend'} der Reihe nach treffen${o.bull?', zum Schluss Bull':''}. ${atcSkip(o)?'Single: weiter zum nächsten Feld. Double: ein Feld wird übersprungen. Triple: zwei Felder werden übersprungen.'+(o.bull?' Bull kann nicht übersprungen werden und muss getroffen werden (25 oder 50).':'')+' ':''}${o.mode==='double'?'Es zählt nur das Doppel des Feldes.':o.mode==='triple'?'Es zählt nur das Triple des Feldes'+(o.bull?', bei Bull 25 oder 50':'')+'.':'Jedes Segment des Feldes zählt (Single, Double oder Triple).'} Erst nach einem Treffer geht es zum nächsten Feld. Ziel: mit möglichst wenigen Darts durchkommen. Eingabe: pro Dart den Treffer oder „Daneben“ antippen.`},
   bob:{n:"Bob's 27",run:runBob,tgt:true,d:'Doppel-Training von D1 bis Bull',mk:['score',1,fi,'Punkte'],res:s=>`${s.score} Punkte${s.survived?'':' · ausgeschieden'}`,
     rules:()=>'Start mit 27 Punkten. Je Runde 3 Darts auf ein Doppel: D1, D2 bis D20, zum Schluss Bull. Jeder Treffer bringt den Wert des Doppels (D5 = 10 Punkte, Bull = 50). Ohne Treffer in einer Runde wird der Wert einmal abgezogen. Wer auf 0 oder darunter fällt, scheidet aus. Höchstmöglich sind 1.437 Punkte. Eingabe: pro Dart „Treffer“ oder „Daneben“.'},
   c121:{n:'121 Checkout',run:runC121,d:'Finishes ab 121 mit je 9 Darts',mk:['best',1,fi,'Höchstes Finish'],res:s=>`Höchstes Finish ${s.best||'–'} · ${s.cos} Checkouts`,
@@ -1209,13 +1277,13 @@ const TG={
   c40:{n:'Catch 40',run:runC40,d:'Finishes 61 bis 100 mit je 6 Darts',mk:['score',1,fi,'Punkte'],res:s=>`${s.score} von 120 Punkten · ${s.checked}/40 gecheckt`,
     rules:()=>'Die Finishes 61 bis 100 der Reihe nach, mit Double-Out und je höchstens 6 Darts. Mit 2 Darts gibt es 3 Punkte, mit 3 Darts 2 Punkte (99 mit 3 Darts: 3 Punkte), mit 4 bis 6 Darts 1 Punkt. Nicht geschafft: 0 Punkte, weiter mit dem nächsten Finish. Höchstens 120 Punkte. Bust: Die Aufnahme zählt nicht, die übrigen Darts dieser Aufnahme verfallen.'}};
 const TGK=['atc','bob','c121','sha','sco','hal','c40'];
-const TDEF={atc:{mode:'any',bull:true},sha:{rounds:7},sco:{tgt:20,n:33},c121:{start:121,n:10}};
-const TOPT={atc:[['mode','Modus',[['any','Alle Segmente'],['double','Nur Doubles'],['triple','Nur Triples']]],['bull','Zum Schluss',[[true,'mit Bull'],[false,'ohne Bull']]]],
+const TDEF={atc:{order:'num',mode:'any',skip:true,bull:true},sha:{rounds:7},sco:{tgt:20,n:33},c121:{start:121,n:10}};
+const TOPT={atc:[['order','Reihenfolge',[['num','Aufsteigend 1 bis 20'],['clock','Im Uhrzeigersinn (ab 1)']]],['mode','Modus',[['any','Alle Segmente'],['double','Nur Doubles'],['triple','Nur Triples']]],['skip','Double und Triple',[[true,'überspringen Felder'],[false,'zählen wie Single']],o=>o.mode==='any'],['bull','Zum Schluss',[[true,'mit Bull'],[false,'ohne Bull']]]],
   sha:[['rounds','Länge',[[7,'7 Runden (1 bis 7)'],[20,'20 Runden (1 bis 20)']]]],
   sco:[['tgt','Ziel',[[20,'20'],[19,'19'],[18,'18'],[25,'Bull']]],['n','Länge',[[10,'10 Aufnahmen (30 Darts)'],[20,'20 Aufnahmen (60 Darts)'],[33,'33 Aufnahmen (99 Darts)']]]],
   c121:[['start','Start',[[61,'61'],[81,'81'],[121,'121']]],['n','Versuche',[[10,'10'],[20,'20'],[30,'30']]]]};
 function tVar(tr){const o=tr.opts||{};switch(tr.game){
-  case 'atc':return {any:'Alle Segmente',double:'Nur Doubles',triple:'Nur Triples'}[o.mode]+(o.bull?' + Bull':'');
+  case 'atc':return {any:'Alle Segmente',double:'Nur Doubles',triple:'Nur Triples'}[o.mode]+(atcSkip(o)?' mit Überspringen':'')+(o.order==='clock'?', Uhrzeigersinn':'')+(o.bull?' + Bull':'');
   case 'sha':return o.rounds+' Runden';case 'sco':return (o.tgt==25?'Bull':'Ziel '+o.tgt)+', '+o.n+' Aufnahmen';
   case 'c121':return 'Start '+o.start+', '+o.n+' Versuche';default:return ''}}
 const tC=new WeakMap();
@@ -1276,7 +1344,7 @@ function vTrain(){
   </div></div></div>`}
 const tLast=x=>x.visits.length?x.visits[x.visits.length-1].t:x.created;
 function vTNew(){const n=ui.tNew,pl=S.players.filter(p=>!p.archived).sort(byName);
-  const opts=(TOPT[n.game]||[]).map(([key,lab,vals])=>`<h3 class="lab">${lab}</h3><div class="seg" role="group" aria-label="${lab}">${vals.map(([v,l])=>`<button class="${String(n.opts[key])===String(v)?'on':''}" data-a="tnO" data-v="${key}:${v}" aria-pressed="${String(n.opts[key])===String(v)}">${l}</button>`).join('')}</div>`).join('');
+  const opts=(TOPT[n.game]||[]).filter(x=>!x[3]||x[3](n.opts)).map(([key,lab,vals])=>`<h3 class="lab">${lab}</h3><div class="seg" role="group" aria-label="${lab}">${vals.map(([v,l])=>`<button class="${String(n.opts[key])===String(v)?'on':''}" data-a="tnO" data-v="${key}:${v}" aria-pressed="${String(n.opts[key])===String(v)}">${l}</button>`).join('')}</div>`).join('');
   return `<div class="scr">${topbar('Neues Training','train')}<div class="body"><div class="wrap">
     <h2 style="margin-top:0">Trainingsspiel</h2>
     <div class="tgames">${TGK.map(k=>`<button class="tgc ${n.game===k?'on':''}" data-a="tnG" data-v="${k}" aria-pressed="${n.game===k}"><b>${TG[k].n}</b><span>${TG[k].d}</span></button>`).join('')}</div>
@@ -1308,7 +1376,7 @@ function vTGame(){const tr=tCur();if(!tr){ui.screen='train';return vTrain()}
   const status=`<section class="status" aria-label="Stand"><div class="scored"><span class="big ${lv!=null?'live':''}">${lv!=null?lv:st.big}</span><span class="of">${esc(st.of)}</span></div>
     <div class="trio">${st.trio.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div></section>`;
   return `<div class="game"><div class="gbar"><button class="back" data-a="nav" data-v="train">← Training</button><span class="lbl vlbl"><b class="vleg">${G.n}</b> · ${esc(pname(tr.pid))}${v?' · '+esc(v):''}</span><span class="sp"></span><button class="btn sm" data-a="tRules">Regeln</button><button class="btn sm" data-a="tsum" data-v="${tr.id}">Auswertung</button></div>
-    <div class="tboard">${status}<section class="tprog" aria-label="Fortschritt"><div class="tph">${st.prog.t}</div>${tGrid(st.prog)}</section>${st.pad.type==='tgt'?tPadTgt(tr,st):tPadFull(tr,st)}</div></div>`}
+    <div class="tboard">${status}<section class="tprog" aria-label="Fortschritt">${st.board?atcBoard(st.board):`<div class="tph">${st.prog.t}</div>${tGrid(st.prog)}`}</section>${st.pad.type==='tgt'?tPadTgt(tr,st):tPadFull(tr,st)}</div></div>`}
 function vTSum(){const tr=S.trainings.find(x=>x.id===ui.tSumId);if(!tr){ui.screen='train';return vTrain()}
   const st=tRun(tr),G=TG[tr.game],v=tVar(tr),[mk,mb,mf,ml]=G.mk;
   const prev=tDone(tr.pid,tr.game,v||'all').filter(x=>x.id!==tr.id&&(!tr.finished||x.finished<tr.finished)).map(x=>tRun(x).stat).filter(s=>s[mk]!=null&&!(tr.game==='atc'&&!s.done));
@@ -1352,14 +1420,13 @@ function vHome(){
   const tc=tl?`<button class="runcard" data-a="openT" data-v="${tl.id}"><span>Laufendes Training ${TG[tl.game].n} · ${esc(pname(tl.pid))}</span><b>${tst.big}</b><span>${esc(tst.of)} – weiterspielen</span></button>`:'';
   const vr=S.matches.filter(m=>!m.finished).sort((a,b)=>mLast(b)-mLast(a))[0];
   const vc=vr?`<button class="runcard" data-a="openVs" data-v="${vr.id}"><span>Laufendes Match ${mTitle(vr)}${vr.sets?', Sätze':''}</span><b>${mScore(vr,mState(vr))}</b><span>${nSides(vr)===2?esc(sideFull(vr,0))+' gegen '+esc(sideFull(vr,1)):nSides(vr)+' Spieler'} – weiterspielen</span></button>`:'';
-  return `<div class="scr"><div class="body"><div class="home">
+  return `<div class="scr homescr"><button class="gear" data-a="nav" data-v="settings" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M19.11 9.32 L22.00 9.97 L22.00 14.03 L19.11 14.68 L18.92 15.14 L20.50 17.64 L17.64 20.50 L15.14 18.92 L14.68 19.11 L14.03 22.00 L9.97 22.00 L9.32 19.11 L8.86 18.92 L6.36 20.50 L3.50 17.64 L5.08 15.14 L4.89 14.68 L2.00 14.03 L2.00 9.97 L4.89 9.32 L5.08 8.86 L3.50 6.36 L6.36 3.50 L8.86 5.08 L9.32 4.89 L9.97 2.00 L14.03 2.00 L14.68 4.89 L15.14 5.08 L17.64 3.50 L20.50 6.36 L18.92 8.86 Z"/><circle cx="12" cy="12" r="3.3"/></svg></button><div class="body"><div class="home">
     <div class="brand">${logoSvg()}<h1>X01k-<br>Challenge</h1><p class="muted">Alle zusammen gegen die große Zahl.</p></div>
     <nav class="menu">${rc}${vc}${tc}
       <button class="mi" data-a="nav" data-v="games"><b>Challenge</b><span>Alle gegen die große Zahl: neue Challenge starten, laufende fortsetzen, abgeschlossene ansehen</span></button>
       <button class="mi" data-a="nav" data-v="versus"><b>Versus</b><span>1 gegen 1: 301, 501 oder Cricket über Legs und Sätze</span></button>
       <button class="mi" data-a="nav" data-v="train"><b>Training</b><span>Allein üben: Around the Clock, Bob's 27, 121 Checkout, Shanghai, Scoring, Halve It, Catch 40</span></button>
       <button class="mi" data-a="nav" data-v="players"><b>Spieler &amp; Statistiken</b><span>Spieler anlegen und archivieren, Auswertungen nach Modus und Zeitraum</span></button>
-      <button class="mi" data-a="nav" data-v="settings"><b>Einstellungen</b><span>Eingabeart, Darstellung, Kacheln, Datensicherung</span></button>
     </nav></div></div></div>`}
 
 function vGames(){
@@ -1457,17 +1524,48 @@ function vSum(){
   let body=TRG.map(([gk,gn])=>{const r=ks.filter(k=>TRK[k]&&TRK[k][0]===gk);return r.length?grp(gn)+r.map(row).join(''):''}).join('');
   const rest=ks.filter(k=>!TRK[k]);
   body+=grp('Sonstiges')+rest.map(row).join('')+`<tr><td class="tcol"></td><td>Spielzeit</td>${cols.map(x=>`<td>${fhms(x==='all'?gameDur(g):calc(x,'all',[0,8.64e15],g.id).dur)}</td>`).join('')}</tr>`;
-  const tbl=cols.length?`<div class="tblwrap"><table class="st trt"><thead><tr><th class="tcol" title="Im Verlauf zeigen">Verlauf</th><th>Kennzahl</th>${cols.map(x=>`<th>${nm(x)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`:'<p class="muted">Oben „Alle Spieler“ oder einen Spieler wählen.</p>';
+  const tbl=cols.length?`<div class="tblwrap"><table class="st trt ${g.finished?'':'notr'}"><thead><tr><th class="tcol" title="Im Verlauf zeigen">Verlauf</th><th>Kennzahl</th>${cols.map(x=>`<th>${nm(x)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`:'<p class="muted">Oben „Alle Spieler“ oder einen Spieler wählen.</p>';
   return `<div class="scr">${topbar('Challenge '+fi(g.target),'games')}<div class="body"><div class="wrap">
     ${sw}
     <p class="muted small sumln">${fi(G.tot)} von ${fi(g.target)} Punkten erzielt (${fp(Math.min(1,G.tot/g.target))}) · ${dstr(g.created)}${g.finished?' bis '+dstr(g.finished):', läuft noch'}${g.out?' · '+OUT_L[g.out]:''}${g.input==='total'?' · Eingabe als 3-Dart-Summe':''}</p>
     ${g.finished?'':`<button class="btn pri" data-a="openGame" data-v="${g.id}" style="margin-bottom:.8rem">Challenge fortsetzen</button>`}
-    <p class="muted small hintp">Mehrere Spieler gleichzeitig wählbar: jede Auswahl bekommt eine eigene Spalte und im Verlauf eine eigene Linie. Das Häkchen in der Spalte „Verlauf“ blendet eine Kennzahl im Diagramm unter der Tabelle ein oder aus.</p>
+    <p class="muted small hintp">Mehrere Spieler gleichzeitig wählbar: jede Auswahl bekommt eine eigene Spalte${g.finished?' und im Verlauf eine eigene Linie. Das Häkchen in der Spalte „Verlauf“ blendet eine Kennzahl im Diagramm':'.'} unter der Tabelle ein oder aus.</p>
     ${tbl}
-    ${trPanel(g)}
+    ${g.finished?heatPanel(g,t.subs,x=>`var(--s${(t.sc[x]||0)%8+1})`)+trPanel(g):'<p class="muted">Heatmap und Verlauf erscheinen hier, sobald die Challenge abgeschlossen ist. Während des Spiels: in der Spielansicht auf einen Spielernamen tippen.</p>'}
   </div></div></div>`}
 /* Werte aller Spieler zusammen (Double-In je Spieler berücksichtigt) */
 const allC=new WeakMap();
+/* Heatmap: alle Einzeldarts (nur Eingabe Dart für Dart) je Auswahl auf einer Scheibe. Farbe je Auswahl wie im Verlauf,
+   Intensität = Anteil der Darts im Feld bezogen auf das meistgetroffene Feld (Wurzel-Skala, damit seltene Felder sichtbar bleiben). */
+function heatData(g,sub){const c={};let n=0,miss=0;
+  for(const v of g.visits){if(v.m!=='d'||!v.d||(sub!=='all'&&v.p!==sub))continue;for(const [f,k] of v.d){n++;if(!f){miss++;continue}const key=f+':'+k;c[key]=(c[key]||0)+1}}
+  return {c,n,miss,max:Math.max(0,...Object.values(c))}}
+const hLab=(f,k)=>f===25?(k===2?'Bull':'25'):(k===2?'D':k===3?'T':'')+f;
+function heatBoard(H,hue,id){const C=100,R=76,bo=.12,bi=.05,ti=.56,to=.66,di=.89,pt=(r,a)=>(C+Math.cos(a)*r).toFixed(2)+' '+(C+Math.sin(a)*r).toFixed(2);
+  const fill=(f,k,base)=>{const x=H.c[f+':'+k]||0;return x?`color-mix(in srgb,${hue} ${Math.round(14+86*Math.sqrt(x/H.max))}%,var(--surface))`:base};
+  const tip=(f,k)=>{const x=H.c[f+':'+k]||0;return `data-h="${hLab(f,k)}: ${fi(x)} Darts (${fp(tQ(x,H.n))})"`};
+  const arc=(r0,r1,a0,a1,f,k,base)=>{r0*=R;r1*=R;return `<path d="M${pt(r1,a0)}A${r1} ${r1} 0 0 1 ${pt(r1,a1)}L${pt(r0,a1)}A${r0} ${r0} 0 0 0 ${pt(r0,a0)}Z" style="fill:${fill(f,k,base)}" ${tip(f,k)}/>`};
+  let p='',t='';
+  BORD.forEach((n,k)=>{const a0=(k*18-99)*Math.PI/180,a1=a0+Math.PI/10,am=a0+Math.PI/20,b=k%2?'color-mix(in srgb,var(--surface2) 82%,var(--ink) 10%)':'var(--surface2)';
+    p+=arc(bo,ti,a0,a1,n,1,b)+arc(ti,to,a0,a1,n,3,b)+arc(to,di,a0,a1,n,1,b)+arc(di,1,a0,a1,n,2,b);
+    t+=`<text class="bn" x="${(C+Math.cos(am)*(R+12)).toFixed(1)}" y="${(C+Math.sin(am)*(R+12)).toFixed(1)}">${n}</text>`});
+  p+=`<circle cx="100" cy="100" r="${bo*R}" style="fill:${fill(25,1,'var(--surface2)')}" ${tip(25,1)}/><circle cx="100" cy="100" r="${bi*R}" style="fill:${fill(25,2,'var(--surface2)')}" ${tip(25,2)}/>`;
+  return `<svg class="hbd" viewBox="0 0 200 200" role="img" aria-label="Heatmap"><g style="stroke:var(--surface);stroke-width:.8">${p}</g>${t}</svg>`}
+/* Verlauf im Spieler-Pop-up (laufende Challenge): eigene Auswahl der Kennzahlen, immer nur dieser Spieler */
+function trPopup(pid){if(!ui.trp)ui.trp={keys:['avg'],kc:{avg:0},x:'play'};const t=ui.trp;t.subs=[pid];t.sc={[pid]:0};
+  const kb=k=>`<button class="${t.keys.includes(k)?'on':''}" data-a="trpK" data-v="${k}" aria-pressed="${t.keys.includes(k)}">${CAT.ch[k].l}</button>`;
+  return `<h2>Verlauf</h2><div class="seg trpk" role="group" aria-label="Kennzahlen im Verlauf">${trKeys().map(kb).join('')}</div>
+    <div class="seg trpk" role="group" aria-label="Zeitachse">${[['play','Zeitachse: Spielzeit'],['clock','Zeitachse: Uhrzeit']].map(([v,l])=>`<button class="${t.x===v?'on':''}" data-a="trpX" data-v="${v}">${l}</button>`).join('')}</div>
+    <div class="trlg" id="trlg"></div><div class="trbox" id="trbox"></div><p class="muted small" id="trnote"></p>`}
+function heatPanel(g,cols,hueOf){if(!cols.length)return '';
+  if(gIn(g)==='total'||!g.visits.some(v=>v.m==='d'))return `<h2>Heatmap</h2><p class="muted">Bei Eingabe als 3-Dart-Summe gibt es keine Heatmap: Die einzelnen getroffenen Felder werden dabei nicht erfasst.</p>`;
+  const cards=cols.map(x=>{const H=heatData(g,x),hue=hueOf(x),nm=x==='all'?'Alle Spieler':esc(pname(x));
+    if(!H.n)return `<div class="hcard"><div class="hh"><i style="background:${hue}"></i><b>${nm}</b></div><p class="muted small">Keine Einzeldarts erfasst (Eingabe als 3-Dart-Summe).</p></div>`;
+    const top=Object.entries(H.c).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([key,x])=>{const [f,k]=key.split(':').map(Number);return `<span><b>${hLab(f,k)}</b> ${fp(x/H.n)}</span>`}).join('');
+    return `<div class="hcard"><div class="hh"><i style="background:${hue}"></i><b>${nm}</b><span class="muted small">${fi(H.n)} Darts</span></div>${heatBoard(H,hue,x)}
+      <div class="hleg"><span>selten</span><i style="background:linear-gradient(90deg,color-mix(in srgb,${hue} 14%,var(--surface)),${hue})"></i><span>${fi(H.max)}× (häufigstes Feld)</span></div>
+      <div class="htop">${top}<span><b>Miss</b> ${fp(H.miss/H.n)}</span></div><p class="hinfo muted small">Feld antippen für die Anzahl.</p></div>`}).join('');
+  return `<h2>Heatmap</h2><p class="muted small hintp">Alle geworfenen Darts${cols.length>1||cols[0]==='all'?' der gewählten Spieler':''}. Je kräftiger die Farbe, desto öfter wurde das Feld getroffen. Innere und äußere Single-Fläche zählen zusammen, weil die Eingabe sie nicht unterscheidet.</p><div class="hgrid">${cards}</div>`}
 function allAcc(g){const v=g.visits,l=v[v.length-1],key=v.length+'|'+(l?l.t+'|'+l.s+'|'+l.p:''),c=allC.get(g);if(c&&c.key===key)return c.a;
   const a=acc(),inn={};for(const x of v){a.inn=!!inn[x.p];addV(a,x);if(x.ci)inn[x.p]=true}allC.set(g,{key,a});return a}
 
@@ -1491,7 +1589,8 @@ const trHM=ms=>Math.floor(ms/3600000)+':'+String(Math.floor(ms%3600000/60000)).p
 const trDT=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 /* Stand jeder gewählten Kennzahl nach jeder Aufnahme */
 let trC=null;
-function trendData(g){const t=ui.tr,key=[g.id,g.visits.length,lastT(g),t.keys.join(),t.subs.join(),t.x].join('|');if(trC&&trC.key===key)return trC.res;
+let TRS=null;
+function trendData(g){const t=TRS||ui.tr,key=[g.id,g.visits.length,lastT(g),t.keys.join(),t.subs.join(),t.x].join('|');if(trC&&trC.key===key)return trC.res;
   const per={},all=acc(),G={tot:0,darts:0},X=[],T=[],L={};let play=0,pt=null;
   for(const sub of t.subs)for(const k of t.keys)L[k+'|'+sub]=[];
   for(const v of g.visits){if(pt!=null)play+=Math.min(v.t-pt,120000);pt=v.t;const x=t.x==='play'?play:v.t;X.push(x);T.push(v.t);
@@ -1501,8 +1600,8 @@ function trendData(g){const t=ui.tr,key=[g.id,g.visits.length,lastT(g),t.keys.jo
   /* sehr lange Challenges: höchstens 600 Punkte je Linie */
   for(const id in L){const q=L[id];if(q.length>600){const st=Math.ceil(q.length/600);L[id]=q.filter((_,i)=>i%st===0||i===q.length-1)}}
   const res={X,T,L};trC={key,res};return res}
-const trSubs=()=>{const t=ui.tr;return t.subs.slice(0,t.keys.length>1?3:8)};
-function trSeries(){const t=ui.tr,su=trSubs(),combo=t.keys.length>1&&su.length>1,byStat=su.length===1||t.keys.length>1,ss=[...su].sort((a,b)=>t.sc[a]-t.sc[b]),out=[];
+const trSubs=()=>{const t=TRS||ui.tr;return t.subs.slice(0,t.keys.length>1?3:8)};
+function trSeries(){const t=TRS||ui.tr,su=trSubs(),combo=t.keys.length>1&&su.length>1,byStat=su.length===1||t.keys.length>1,ss=[...su].sort((a,b)=>t.sc[a]-t.sc[b]),out=[];
   for(const k of t.keys)for(const sub of su){const sn=sub==='all'?'Alle Spieler':pname(sub);
     out.push({id:k+'|'+sub,k,sub,grp:TRK[k][0],col:`var(--s${(byStat?t.kc[k]:t.sc[sub])%8+1})`,dash:combo?(['','7 4','2 4'][ss.indexOf(sub)]||''):'',
       lab:su.length===1?CAT.ch[k].l:t.keys.length===1?sn:CAT.ch[k].l+' – '+sn})}
@@ -1515,8 +1614,8 @@ function trXTicks(x0,x1,n,mode){const M=60000,span=x1-x0,steps=[1,2,5,10,15,20,3
   const lab=v=>mode==='play'?trHM(v-x0):st>=1440*M?new Date(v).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):span>20*3600000?new Date(v).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):new Date(v).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
   return out.map(v=>[v,lab(v)])}
 let TR=null;
-function drawTrend(){const box=document.getElementById('trbox'),lg=document.getElementById('trlg'),nt=document.getElementById('trnote');if(!box)return;
-  const g=S.games.find(x=>x.id===ui.sumId),t=ui.tr;TR=null;lg.innerHTML='';nt.textContent='';
+function drawTrend(ts,gg){TRS=ts||null;const box=document.getElementById('trbox'),lg=document.getElementById('trlg'),nt=document.getElementById('trnote');if(!box)return;
+  const g=gg||S.games.find(x=>x.id===ui.sumId),t=ts||ui.tr;TR=null;lg.innerHTML='';nt.textContent='';
   if(!g||!g.visits.length){box.innerHTML='<p class="muted">Noch keine Aufnahmen in dieser Challenge.</p>';return}
   if(!t.subs.length){box.innerHTML='<p class="muted">Oben „Alle Spieler“ oder einen Spieler wählen.</p>';return}
   if(!t.keys.length){box.innerHTML='<p class="muted">In der Tabelle bei mindestens einer Kennzahl das Häkchen „Verlauf“ setzen.</p>';return}
@@ -1680,7 +1779,7 @@ function vModal(){const m=ui.modal;if(!m)return '';let h='';
     const st=(g.active.includes(m.pid)?(g.cur===m.pid&&!g.finished?'am Wurf':'aktiv'):'inaktiv')+(a.inn?'':', Double-In offen');
     const ON=S.settings.stats.ch;
     const ed=!!m.edit,body=statRows('ch',k=>CAT.ch[k].f(a,G),ed,'Häkchen = Kennzahl in der Spielansicht anzeigen (gilt für alle Spieler). Neue Kennzahlen kommen ans Ende der Liste; die Reihenfolge lässt sich in den Einstellungen ändern.')+`<tr class="grp"><td colspan="2">Sonstiges</td></tr><tr><td>${ed?'<span class="ckl nock">Spielzeit</span>':'Spielzeit'}</td><td>${fhms(r.dur)}</td></tr>`;
-    h=`<button class="x" data-a="closeM" aria-label="Schließen">×</button><div class="pshead"><button class="arr" data-a="pnav" data-v="-1" aria-label="Vorheriger Spieler">‹</button><h2>${esc(pname(m.pid))}</h2><button class="arr" data-a="pnav" data-v="1" aria-label="Nächster Spieler">›</button></div><p class="psub muted small">Spieler ${i+1} von ${g.parts.length} – ${st}</p><div class="tblwrap"><table class="st"><tbody>${body}</tbody></table></div>`}
+    h=`<button class="x" data-a="closeM" aria-label="Schließen">×</button><div class="pshead"><button class="arr" data-a="pnav" data-v="-1" aria-label="Vorheriger Spieler">‹</button><h2>${esc(pname(m.pid))}</h2><button class="arr" data-a="pnav" data-v="1" aria-label="Nächster Spieler">›</button></div><p class="psub muted small">Spieler ${i+1} von ${g.parts.length} – ${st}</p><div class="tblwrap"><table class="st"><tbody>${body}</tbody></table></div>${heatPanel(g,[m.pid],()=>'var(--s1)')}${trPopup(m.pid)}`}
   else if(m.type==='parts'){const g=game(),G=gameAgg(g),full=g.parts.length>=8,avail=S.players.filter(p=>!p.archived&&!g.parts.includes(p.id)).sort(byName);
     h=`<button class="x" data-a="closeM" aria-label="Schließen">×</button><h2>Spieler der Challenge</h2><p class="muted small">${g.parts.length} von 8 Plätzen belegt. Die Reihenfolge ist die Wurfreihenfolge. Entfernte Spieler behalten ihre bisherigen Würfe in der Challenge.</p>
     <div class="list">${g.parts.map((p,i)=>{const a=G.per[p];return `<div class="row"><span class="no">${i+1}</span><span class="grow">${esc(pname(p))} <span class="muted small">${g.active.includes(p)?'aktiv':'inaktiv'}${a&&a.darts?', '+fi(a.darts)+' Darts':''}</span></span><button class="btn dan sm" data-a="pRem" data-v="${p}">Entfernen</button></div>`}).join('')}</div>
@@ -1754,7 +1853,7 @@ function render(){
   let h;switch(ui.screen){case 'games':h=vGames();break;case 'new':h=vNew();break;case 'game':h=vGame();break;case 'sum':h=vSum();break;case 'players':h=vPlayers();break;case 'settings':h=vSettings();break;case 'versus':h=vVersus();break;case 'vnew':h=vVsNew();break;case 'vgame':h=vVsGame();break;case 'vsum':h=vVsSum();break;case 'train':h=vTrain();break;case 'tnew':h=vTNew();break;case 'tgame':h=vTGame();break;case 'tsum':h=vTSum();break;default:h=vHome()}
   $app.innerHTML=h+vModal();
   if(keep)[...$app.querySelectorAll('.body,.board,.vboard,.mod')].forEach((e,i)=>{if(sc[i])e.scrollTop=sc[i]});
-  if(ui.screen==='game')fitTiles();if(ui.screen==='vgame')fitVs();if(ui.screen==='sum')drawTrend();lastScr=ui.screen}
+  if(ui.screen==='game')fitTiles();if(ui.screen==='vgame')fitVs();if(ui.screen==='sum')drawTrend();if(ui.modal&&ui.modal.type==='pstat'&&ui.screen==='game')drawTrend(ui.trp,game());lastScr=ui.screen}
 function applyTheme(){const r=document.documentElement,t=S.settings.theme;if(t==='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);applyScale()}
 let wl=null,wlT=null;const WAKE_MIN=5;
 async function wake(on){clearTimeout(wlT);try{const m=S.settings.wake;
@@ -1882,6 +1981,8 @@ const A={
   trS(v){const t=ui.tr,i=t.subs.indexOf(v);if(i>=0){if(t.subs.length===1){toast('Mindestens eine Auswahl bleibt bestehen.');return}t.subs.splice(i,1);delete t.sc[v]}
     else{t.subs.push(v);trSlot(t.sc,v,t.subs)}render()},
   trX(v){ui.tr.x=v;render()},
+  trpK(k){const t=ui.trp,i=t.keys.indexOf(k);if(i>=0){t.keys.splice(i,1);delete t.kc[k]}else if(t.keys.length>=8)toast('Höchstens 8 Kennzahlen gleichzeitig im Verlauf.');else{t.keys.push(k);trSlot(t.kc,k,t.keys)}render()},
+  trpX(v){ui.trp.x=v;render()},
   pst(id){ui.modal={type:'pstat',pid:id};render()},
   vpst(i){ui.modal={type:'vpstat',idx:+i};render()},
   vlog(){const m=vm();let k=m.legs.length-1;if(k>0&&!m.legs[k].visits.length)k--;ui.modal={type:'vlogm',leg:k};render()},
@@ -1950,7 +2051,7 @@ const A={
   demo(){makeDemo();save();toast('Demodaten erzeugt: 7 Spieler, zwei Challenges und acht Versus-Matches.');render()},
   wipe(){confirmM('Alle Daten löschen?','Spieler, Challenges, Matches und Statistiken werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.','Alles löschen',()=>{S={v:1,players:[],games:[],matches:[],trainings:[],settings:defs()};applyTheme();save()})}
 };
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=A[el.dataset.a];if(f)f(el.dataset.v,el)});
+document.addEventListener('click',e=>{const hp=e.target.closest&&e.target.closest('.hbd [data-h]');if(hp){const c=hp.closest('.hcard'),inf=c&&c.querySelector('.hinfo');c.querySelectorAll('.hsel').forEach(x=>x.classList.remove('hsel'));hp.classList.add('hsel');if(inf){inf.textContent=hp.dataset.h;inf.classList.remove('muted')}return}const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=A[el.dataset.a];if(f)f(el.dataset.v,el)});
 document.addEventListener('keydown',e=>{if(ui.modal&&['pstat','vpstat','vlogm'].includes(ui.modal.type)){const nv={pstat:A.pnav,vpstat:A.vpnav,vlogm:A.vlnav}[ui.modal.type];if(e.key==='ArrowLeft')return nv(-1);if(e.key==='ArrowRight')return nv(1);if(e.key==='Escape')return A.closeM()}if(e.key!=='Enter')return;if(e.target.id==='np')A.addP();if(e.target.id==='pnew')A.pNew();if(e.target.id==='ngname')A.ngAdd();if(e.target.id==='vnname')A.vnAdd();if(e.target.id==='tnname')A.tnAdd()});
 
 /* ---------- Schriften: lokale Dateien, sonst Google Fonts ---------- */
